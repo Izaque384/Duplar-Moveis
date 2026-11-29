@@ -122,28 +122,22 @@ if (navToggle && nav) {
 })();
 
 // ============================================
-// Atendimento: duas experiências na mesma seção
+// Atendimento: alternância pelo link editorial, sem seletor adicional.
 // ============================================
 (() => {
   const section = document.getElementById('contato');
   if (!section) return;
-  const tabs = Array.from(section.querySelectorAll('[data-atendimento-tab]'));
+  const switches = Array.from(section.querySelectorAll('[data-atendimento-switch]'));
   const panels = Array.from(section.querySelectorAll('[data-atendimento-cenario]'));
-  if (tabs.length !== 2 || panels.length !== 2) return;
+  if (switches.length !== 2 || panels.length !== 2) return;
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-  function activate(mode, focus = false) {
-    const chosen = tabs.find(tab => tab.dataset.atendimentoTab === mode);
+  function activate(mode, moveFocus = false) {
+    const chosen = panels.find(panel => panel.dataset.atendimentoCenario === mode);
     if (!chosen) return;
     const changed = section.dataset.atendimentoMode !== mode;
-    tabs.forEach(tab => {
-      const active = tab === chosen;
-      tab.setAttribute('aria-selected', String(active));
-      tab.tabIndex = active ? 0 : -1;
-      tab.classList.toggle('is-active', active);
-    });
     panels.forEach(panel => {
-      const active = panel.dataset.atendimentoCenario === mode;
+      const active = panel === chosen;
       panel.hidden = !active;
       panel.classList.remove('is-entering');
       if (active && changed && section.dataset.atendimentoMode && !reducedMotion.matches) {
@@ -151,18 +145,15 @@ if (navToggle && nav) {
       }
     });
     section.dataset.atendimentoMode = mode;
-    if (focus) chosen.focus();
+    // O link que recebeu o clique foi ocultado: direciona o foco ao novo título.
+    if (moveFocus) chosen.querySelector('h2')?.focus({ preventScroll: true });
   }
 
-  tabs.forEach((tab, index) => {
-    tab.addEventListener('click', () => activate(tab.dataset.atendimentoTab));
-    tab.addEventListener('keydown', event => {
-      if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+  switches.forEach(link => {
+    link.addEventListener('click', event => {
+      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
-      const nextIndex = event.key === 'Home' ? 0
-        : event.key === 'End' ? tabs.length - 1
-        : (index + (event.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
-      activate(tabs[nextIndex].dataset.atendimentoTab, true);
+      activate(link.dataset.atendimentoSwitch, true);
     });
   });
 
