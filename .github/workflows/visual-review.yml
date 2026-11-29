@@ -11,6 +11,16 @@ on:
       - script.js
       - assets/img/**
       - assets/video/**
+  pull_request:
+    branches: [develop]
+    paths:
+      - .github/workflows/visual-review.yml
+      - index.html
+      - styles.css
+      - theme-monochrome.css
+      - script.js
+      - assets/img/**
+      - assets/video/**
   workflow_dispatch:
 
 permissions:
