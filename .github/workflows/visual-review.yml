@@ -147,9 +147,13 @@ jobs:
                 throw Error(cfg.name+' contact section issue: '+JSON.stringify(contact));
               console.log('PASS contact '+cfg.name+' '+JSON.stringify(contact));
 
-              // Duas experiências em uma única seção, com transição acessível.
-              const clientTab=page.locator('#atendimento-tab-cliente');
-              await clientTab.click();
+              // Link editorial alterna a mesma seção, sem a altura adicional do seletor.
+              const clientToggle=page.locator('[data-atendimento-switch="cliente"]');
+              const projectToggle=page.locator('[data-atendimento-switch="projeto"]');
+              if(await page.locator('.atendimento-seletor, .atendimento-abas').count())
+                throw Error(cfg.name+' oversized contact selector was not removed');
+              const originalHeight=await page.locator('#contato').evaluate(el=>el.getBoundingClientRect().height);
+              await clientToggle.click();
               const clientMode=await page.evaluate(()=>{
                 const section=document.querySelector('#contato');
                 const project=document.querySelector('#atendimento-cenario-projeto');
@@ -159,29 +163,26 @@ jobs:
                   mode:section.dataset.atendimentoMode,
                   clientVisible:!client.hidden,
                   projectHidden:project.hidden,
-                  selected:document.querySelector('#atendimento-tab-cliente').getAttribute('aria-selected'),
                   link:link?.getAttribute('href'),
                   title:client.querySelector('h2')?.textContent,
                   features:[...client.querySelectorAll('.atendimento-pista p')].map(e=>e.textContent.trim()),
-                  overflow:section.scrollWidth>section.clientWidth+2
+                  overflow:section.scrollWidth>section.clientWidth+2,
+                  height:section.getBoundingClientRect().height,
+                  watermark:parseFloat(getComputedStyle(section.querySelector('.atendimento-ilustracao')).opacity)
                 };
               });
               if(clientMode.mode!=='cliente'||!clientMode.clientVisible||!clientMode.projectHidden
-                ||clientMode.selected!=='true'||clientMode.link!=='cliente/'
-                ||!clientMode.title.includes('Seu projeto')||clientMode.features.length!==3
-                ||clientMode.overflow)
-                throw Error(cfg.name+' client contact mode issue: '+JSON.stringify(clientMode));
+                ||clientMode.link!=='cliente/'||!clientMode.title.includes('Seu projeto')
+                ||clientMode.features.length!==3||clientMode.overflow
+                ||Math.abs(clientMode.height-originalHeight)>100
+                ||clientMode.watermark>.05)
+                throw Error(cfg.name+' client contact link mode issue: '+JSON.stringify(clientMode));
               await page.locator('#contato').screenshot({path:'review/atendimento-cliente-'+cfg.name+'.png',animations:'disabled'});
-              await clientTab.press('ArrowLeft');
-              if(await page.locator('#atendimento-tab-projeto').getAttribute('aria-selected')!=='true')
-                throw Error(cfg.name+' keyboard navigation did not select project tab');
-              await page.locator('#atendimento-tab-projeto').press('End');
-              if(await clientTab.getAttribute('aria-selected')!=='true')
-                throw Error(cfg.name+' End key did not select client tab');
-              await page.locator('#atendimento-tab-projeto').click();
-              if(await page.locator('#atendimento-cenario-projeto').isHidden())
-                throw Error(cfg.name+' returning to initial contact mode failed');
-              console.log('PASS dual-mode contact '+cfg.name+' '+JSON.stringify(clientMode));
+              await projectToggle.press('Enter');
+              if(await page.locator('#atendimento-cenario-projeto').isHidden()
+                ||!await page.locator('#atendimento-cenario-cliente').isHidden())
+                throw Error(cfg.name+' returning to project through keyboard link failed');
+              console.log('PASS discreet dual-mode contact '+cfg.name+' '+JSON.stringify(clientMode));
 
               const contacts=await page.evaluate(()=>{
                 const footer=document.querySelector('.site-footer');
