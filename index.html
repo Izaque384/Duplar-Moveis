@@ -254,30 +254,72 @@
   </section>
 
   <!-- ATENDIMENTO / CONVERSÃO FINAL -->
-  <section class="cta-final atendimento" id="contato" aria-labelledby="atendimento-titulo">
+  <section class="cta-final atendimento" id="contato" aria-label="Atendimento e área do cliente">
     <svg class="grain-rings grain-rings-cta" viewBox="0 0 800 800" aria-hidden="true">
       <circle cx="400" cy="400" r="100" class="ring ring-1"/>
       <circle cx="400" cy="400" r="200" class="ring ring-2"/>
       <circle cx="400" cy="400" r="310" class="ring ring-3"/>
     </svg>
-    <div class="section-inner cta-inner atendimento-grid">
-      <div class="atendimento-apresentacao">
-        <p class="eyebrow">04 / ATENDIMENTO</p>
-        <h2 id="atendimento-titulo">O próximo ambiente começa com uma <em>conversa.</em></h2>
-        <p class="cta-sub">Tem uma ideia para sua casa? Conte o que você imagina. Queremos conhecer seu espaço e entender o que é importante para você.</p>
-        <a class="text-link atendimento-projetos" href="#ambientes">Explorar projetos <span aria-hidden="true">↗</span></a>
+    <div class="section-inner atendimento-container">
+      <div class="atendimento-seletor">
+        <p class="atendimento-seletor-legenda">Como podemos ajudar?</p>
+        <div class="atendimento-abas" role="tablist" aria-label="Escolha a experiência de atendimento">
+          <button type="button" class="atendimento-aba is-active" id="atendimento-tab-projeto"
+                  role="tab" aria-selected="true" aria-controls="atendimento-cenario-projeto"
+                  tabindex="0" data-atendimento-tab="projeto">Quero um projeto</button>
+          <button type="button" class="atendimento-aba" id="atendimento-tab-cliente"
+                  role="tab" aria-selected="false" aria-controls="atendimento-cenario-cliente"
+                  tabindex="-1" data-atendimento-tab="cliente">Já sou cliente</button>
+        </div>
       </div>
-      <div class="atendimento-painel">
-        <div class="atendimento-painel-cabecalho">
-          <span>COMECE SEU PROJETO</span>
+
+      <div class="atendimento-cenarios">
+        <div class="cta-inner atendimento-grid atendimento-cenario" id="atendimento-cenario-projeto"
+             role="tabpanel" aria-labelledby="atendimento-tab-projeto"
+             data-atendimento-cenario="projeto">
+          <div class="atendimento-apresentacao">
+            <p class="eyebrow">04 / ATENDIMENTO</p>
+            <h2 id="atendimento-titulo">O próximo ambiente começa com uma <em>conversa.</em></h2>
+            <p class="cta-sub">Tem uma ideia para sua casa? Conte o que você imagina. Queremos conhecer seu espaço e entender o que é importante para você.</p>
+            <a class="text-link atendimento-projetos" href="#ambientes">Explorar projetos <span aria-hidden="true">↗</span></a>
+          </div>
+          <div class="atendimento-painel">
+            <div class="atendimento-painel-cabecalho">
+              <span>COMECE SEU PROJETO</span>
+            </div>
+            <p class="atendimento-painel-sub">Para iniciar uma conversa, você pode nos contar:</p>
+            <div class="atendimento-pistas" aria-label="Informações úteis para o primeiro contato">
+              <div class="atendimento-pista"><span aria-hidden="true">01</span><p>Qual ambiente deseja planejar</p></div>
+              <div class="atendimento-pista"><span aria-hidden="true">02</span><p>Em qual cidade fica o projeto</p></div>
+              <div class="atendimento-pista"><span aria-hidden="true">03</span><p>Que ideias ou referências já tem</p></div>
+            </div>
+            <a href="#contato" class="btn btn-primary contact-channel is-pending atendimento-botao" id="whatsBtn" data-contact-cta aria-disabled="true">WhatsApp em configuração</a>
+          </div>
         </div>
-        <p class="atendimento-painel-sub">Para iniciar uma conversa, você pode nos contar:</p>
-        <div class="atendimento-pistas" aria-label="Informações úteis para o primeiro contato">
-          <div class="atendimento-pista"><span aria-hidden="true">01</span><p>Qual ambiente deseja planejar</p></div>
-          <div class="atendimento-pista"><span aria-hidden="true">02</span><p>Em qual cidade fica o projeto</p></div>
-          <div class="atendimento-pista"><span aria-hidden="true">03</span><p>Que ideias ou referências já tem</p></div>
+
+        <div class="cta-inner atendimento-grid atendimento-cenario atendimento-cenario-cliente"
+             id="atendimento-cenario-cliente" role="tabpanel" aria-labelledby="atendimento-tab-cliente"
+             data-atendimento-cenario="cliente" hidden>
+          <div class="atendimento-apresentacao">
+            <p class="eyebrow">04 / ÁREA DO CLIENTE</p>
+            <h2>Seu projeto, sempre ao seu <em>alcance.</em></h2>
+            <p class="cta-sub">Acompanhe seu projeto e encontre os documentos importantes em um espaço reservado para você.</p>
+            <p class="atendimento-cliente-assinatura">Da primeira ideia até a entrega, seguimos por perto.</p>
+          </div>
+          <div class="atendimento-painel">
+            <div class="atendimento-painel-cabecalho">
+              <span>SEU ESPAÇO NA DUPLAR</span>
+            </div>
+            <p class="atendimento-painel-sub">Organizamos o que importa para acompanhar seu atendimento:</p>
+            <div class="atendimento-pistas" aria-label="Recursos da área do cliente">
+              <div class="atendimento-pista"><span aria-hidden="true">01</span><p>Contratos e documentos</p></div>
+              <div class="atendimento-pista"><span aria-hidden="true">02</span><p>Notas fiscais</p></div>
+              <div class="atendimento-pista"><span aria-hidden="true">03</span><p>Andamento do projeto</p></div>
+            </div>
+            <a href="cliente/" class="btn btn-primary atendimento-botao atendimento-cliente-botao">Acessar área do cliente <span aria-hidden="true">↗</span></a>
+            <p class="atendimento-cliente-nota">O acesso por código no WhatsApp está em preparação.</p>
+          </div>
         </div>
-        <a href="#contato" class="btn btn-primary contact-channel is-pending atendimento-botao" id="whatsBtn" data-contact-cta aria-disabled="true">WhatsApp em configuração</a>
       </div>
     </div>
   </section>

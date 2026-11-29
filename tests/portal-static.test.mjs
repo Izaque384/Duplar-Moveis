@@ -358,3 +358,31 @@ test('portfólio exibe apenas fotografias, sem nomes, numeração ou degradês s
  assert.ok(!base.includes('.ambiente-card::after'),'Base não deve escurecer as fotos com degradê');
  assert.ok(!theme.includes('.ambiente-card::after'),'Tema não deve escurecer as fotos com degradê');
 });
+
+test('seção 04 alterna entre orçamento e área do cliente sem duplicar o site',()=>{
+ const html=readFileSync('index.html','utf8');
+ const script=readFileSync('script.js','utf8');
+ const css=readFileSync('theme-monochrome.css','utf8');
+ const section=html.split('<!-- ATENDIMENTO / CONVERSÃO FINAL -->',2)[1]?.split('</section>',1)[0] || '';
+ assert.equal((section.match(/role="tablist"/g)||[]).length,1,'Seletor com duas abas acessíveis');
+ assert.equal((section.match(/role="tab"/g)||[]).length,2,'Duas abas de acesso');
+ assert.equal((section.match(/role="tabpanel"/g)||[]).length,2,'Duas experiências completas');
+ assert.match(section,/id="atendimento-tab-projeto"[\s\S]*?aria-selected="true"/);
+ assert.match(section,/id="atendimento-tab-cliente"[\s\S]*?aria-selected="false"/);
+ assert.match(section,/id="atendimento-cenario-cliente"[\s\S]*?hidden>/);
+ assert.ok(section.includes('04 / ATENDIMENTO'),'Orçamento segue como padrão');
+ assert.ok(section.includes('04 / ÁREA DO CLIENTE'),'Experiência para clientes');
+ assert.ok(section.includes('Contratos e documentos'));
+ assert.ok(section.includes('Notas fiscais'));
+ assert.ok(section.includes('Andamento do projeto'));
+ assert.ok(section.includes('O acesso por código no WhatsApp está em preparação.'),'Estado da autenticação não pode ser enganoso');
+ assert.ok(section.includes('href="cliente/"'),'Acesso real por link próprio');
+ assert.equal((section.match(/id="whatsBtn"/g)||[]).length,1,'CTA comercial original preservado');
+ assert.ok(script.includes("activate('projeto')"));
+ assert.ok(script.includes("tab.addEventListener('keydown'"));
+ assert.ok(script.includes("event.key === 'ArrowRight'"));
+ assert.ok(script.includes("event.key === 'Home'"));
+ assert.ok(script.includes("contato: { selector: '#contato .atendimento-container', mode: 'center' }"));
+ assert.ok(css.includes('.atendimento .atendimento-cenario[hidden] { display: none !important; }'));
+ assert.ok(css.includes('@media (prefers-reduced-motion: reduce)'));
+});

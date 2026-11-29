@@ -69,7 +69,7 @@ jobs:
           assert "ambientes: { selector: '#ambientes .section-heading-row', mode: 'portfolio' }" in js, 'Portfolio must align its introduction'
           assert "depoimentos: { selector: '#depoimentos .depoimento-grid', mode: 'center' }" in js, 'Testimonial framing missing'
           assert "diferenciais: { selector: '#diferenciais', mode: 'full' }" in js, 'Cinema must retain full-viewport alignment'
-          assert "contato: { selector: '#contato .atendimento-grid', mode: 'center' }" in js, 'Contact framing missing'
+          assert "contato: { selector: '#contato .atendimento-container', mode: 'center' }" in js, 'Contact framing missing'
           assert "document.addEventListener('click', event =>" in js and 'window.history.pushState' in js, 'Native anchor interception and hash history missing'
           assert "window.addEventListener('popstate', followHash)" in js and "window.addEventListener('hashchange', followHash)" in js, 'Navigation history handling missing'
           assert 'section[id] { scroll-margin-top: 0; }' in Path('theme-monochrome.css').read_text(encoding='utf-8'), 'Compounded native anchor offsets still present'
