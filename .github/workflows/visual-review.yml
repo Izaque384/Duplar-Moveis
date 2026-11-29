@@ -136,6 +136,43 @@ jobs:
                 ||contact.position!==(cfg.width>940?'right':'below'))
                 throw Error(cfg.name+' contact section issue: '+JSON.stringify(contact));
               console.log('PASS contact '+cfg.name+' '+JSON.stringify(contact));
+
+              // Duas experiências em uma única seção, com transição acessível.
+              const clientTab=page.locator('#atendimento-tab-cliente');
+              await clientTab.click();
+              const clientMode=await page.evaluate(()=>{
+                const section=document.querySelector('#contato');
+                const project=document.querySelector('#atendimento-cenario-projeto');
+                const client=document.querySelector('#atendimento-cenario-cliente');
+                const link=client.querySelector('.atendimento-cliente-botao');
+                return {
+                  mode:section.dataset.atendimentoMode,
+                  clientVisible:!client.hidden,
+                  projectHidden:project.hidden,
+                  selected:document.querySelector('#atendimento-tab-cliente').getAttribute('aria-selected'),
+                  link:link?.getAttribute('href'),
+                  title:client.querySelector('h2')?.textContent,
+                  features:[...client.querySelectorAll('.atendimento-pista p')].map(e=>e.textContent.trim()),
+                  overflow:section.scrollWidth>section.clientWidth+2
+                };
+              });
+              if(clientMode.mode!=='cliente'||!clientMode.clientVisible||!clientMode.projectHidden
+                ||clientMode.selected!=='true'||clientMode.link!=='cliente/'
+                ||!clientMode.title.includes('Seu projeto')||clientMode.features.length!==3
+                ||clientMode.overflow)
+                throw Error(cfg.name+' client contact mode issue: '+JSON.stringify(clientMode));
+              await page.locator('#contato').screenshot({path:'review/atendimento-cliente-'+cfg.name+'.png',animations:'disabled'});
+              await clientTab.press('ArrowLeft');
+              if(await page.locator('#atendimento-tab-projeto').getAttribute('aria-selected')!=='true')
+                throw Error(cfg.name+' keyboard navigation did not select project tab');
+              await page.locator('#atendimento-tab-projeto').press('End');
+              if(await clientTab.getAttribute('aria-selected')!=='true')
+                throw Error(cfg.name+' End key did not select client tab');
+              await page.locator('#atendimento-tab-projeto').click();
+              if(await page.locator('#atendimento-cenario-projeto').isHidden())
+                throw Error(cfg.name+' returning to initial contact mode failed');
+              console.log('PASS dual-mode contact '+cfg.name+' '+JSON.stringify(clientMode));
+
               const contacts=await page.evaluate(()=>{
                 const footer=document.querySelector('.site-footer');
                 const icons=[...footer.querySelectorAll('.footer-icon-link')];
