@@ -367,9 +367,9 @@ test('seção 04 alterna entre orçamento e área do cliente sem duplicar o site
  assert.equal((section.match(/role="tablist"/g)||[]).length,1,'Seletor com duas abas acessíveis');
  assert.equal((section.match(/role="tab"/g)||[]).length,2,'Duas abas de acesso');
  assert.equal((section.match(/role="tabpanel"/g)||[]).length,2,'Duas experiências completas');
- assert.match(section,/id="atendimento-tab-projeto"[\\s\\S]*?aria-selected="true"/);
- assert.match(section,/id="atendimento-tab-cliente"[\\s\\S]*?aria-selected="false"/);
- assert.match(section,/id="atendimento-cenario-cliente"[\\s\\S]*?hidden>/);
+ assert.match(section,/id="atendimento-tab-projeto"[\s\S]*?aria-selected="true"/);
+ assert.match(section,/id="atendimento-tab-cliente"[\s\S]*?aria-selected="false"/);
+ assert.match(section,/id="atendimento-cenario-cliente"[\s\S]*?hidden>/);
  assert.ok(section.includes('04 / ATENDIMENTO'),'Orçamento segue como padrão');
  assert.ok(section.includes('04 / ÁREA DO CLIENTE'),'Experiência para clientes');
  assert.ok(section.includes('Contratos e documentos'));
