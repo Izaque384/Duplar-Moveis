@@ -255,33 +255,22 @@
 
   <!-- ATENDIMENTO / CONVERSÃO FINAL -->
   <section class="cta-final atendimento" id="contato" aria-label="Atendimento e área do cliente">
-    <svg class="grain-rings grain-rings-cta" viewBox="0 0 800 800" aria-hidden="true">
-      <circle cx="400" cy="400" r="100" class="ring ring-1"/>
-      <circle cx="400" cy="400" r="200" class="ring ring-2"/>
-      <circle cx="400" cy="400" r="310" class="ring ring-3"/>
+    <!-- Símbolo vetorial original: atendimento digital, em marca-d'água discreta. -->
+    <svg class="atendimento-ilustracao" viewBox="0 0 720 520" aria-hidden="true" focusable="false">
+      <circle cx="166" cy="105" r="65" fill="currentColor"/>
+      <path d="M63 445V275c0-62 39-100 100-100 49 0 76 25 106 69l94 131h112c26 0 44 18 44 42s-18 42-44 42H333l-89-105v91H63Z" fill="currentColor"/>
+      <path d="m380 341 27-118c7-30 24-44 54-44h162c34 0 52 20 44 54l-34 150c-7 30-25 44-54 44h-37" fill="none" stroke="currentColor" stroke-width="23" stroke-linecap="round" stroke-linejoin="round"/>
     </svg>
     <div class="section-inner atendimento-container">
-      <div class="atendimento-seletor">
-        <p class="atendimento-seletor-legenda">Como podemos ajudar?</p>
-        <div class="atendimento-abas" role="tablist" aria-label="Escolha a experiência de atendimento">
-          <button type="button" class="atendimento-aba is-active" id="atendimento-tab-projeto"
-                  role="tab" aria-selected="true" aria-controls="atendimento-cenario-projeto"
-                  tabindex="0" data-atendimento-tab="projeto">Quero um projeto</button>
-          <button type="button" class="atendimento-aba" id="atendimento-tab-cliente"
-                  role="tab" aria-selected="false" aria-controls="atendimento-cenario-cliente"
-                  tabindex="-1" data-atendimento-tab="cliente">Já sou cliente</button>
-        </div>
-      </div>
-
       <div class="atendimento-cenarios">
         <div class="cta-inner atendimento-grid atendimento-cenario" id="atendimento-cenario-projeto"
-             role="tabpanel" aria-labelledby="atendimento-tab-projeto"
+             role="region" aria-labelledby="atendimento-titulo"
              data-atendimento-cenario="projeto">
           <div class="atendimento-apresentacao">
             <p class="eyebrow">04 / ATENDIMENTO</p>
-            <h2 id="atendimento-titulo">O próximo ambiente começa com uma <em>conversa.</em></h2>
+            <h2 id="atendimento-titulo" tabindex="-1">O próximo ambiente começa com uma <em>conversa.</em></h2>
             <p class="cta-sub">Tem uma ideia para sua casa? Conte o que você imagina. Queremos conhecer seu espaço e entender o que é importante para você.</p>
-            <a class="text-link atendimento-projetos" href="#ambientes">Explorar projetos <span aria-hidden="true">↗</span></a>
+            <a class="text-link atendimento-projetos" href="cliente/" data-atendimento-switch="cliente" aria-controls="atendimento-cenario-cliente">Já sou cliente <span aria-hidden="true">↗</span></a>
           </div>
           <div class="atendimento-painel">
             <div class="atendimento-painel-cabecalho">
@@ -298,13 +287,13 @@
         </div>
 
         <div class="cta-inner atendimento-grid atendimento-cenario atendimento-cenario-cliente"
-             id="atendimento-cenario-cliente" role="tabpanel" aria-labelledby="atendimento-tab-cliente"
+             id="atendimento-cenario-cliente" role="region" aria-labelledby="atendimento-titulo-cliente"
              data-atendimento-cenario="cliente" hidden>
           <div class="atendimento-apresentacao">
             <p class="eyebrow">04 / ÁREA DO CLIENTE</p>
-            <h2>Seu projeto, sempre ao seu <em>alcance.</em></h2>
+            <h2 id="atendimento-titulo-cliente" tabindex="-1">Seu projeto, sempre ao seu <em>alcance.</em></h2>
             <p class="cta-sub">Acompanhe seu projeto e encontre os documentos importantes em um espaço reservado para você.</p>
-            <p class="atendimento-cliente-assinatura">Da primeira ideia até a entrega, seguimos por perto.</p>
+            <a class="text-link atendimento-projetos" href="#contato" data-atendimento-switch="projeto" aria-controls="atendimento-cenario-projeto">Quero um projeto <span aria-hidden="true">↗</span></a>
           </div>
           <div class="atendimento-painel">
             <div class="atendimento-painel-cabecalho">
