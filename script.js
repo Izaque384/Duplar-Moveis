@@ -50,7 +50,7 @@ if (navToggle && nav) {
     ambientes: { selector: '#ambientes .section-heading-row', mode: 'portfolio' },
     depoimentos: { selector: '#depoimentos .depoimento-grid', mode: 'center' },
     diferenciais: { selector: '#diferenciais', mode: 'full' },
-    contato: { selector: '#contato .atendimento-grid', mode: 'center' },
+    contato: { selector: '#contato .atendimento-container', mode: 'center' },
     galeria: { selector: '#ambientes .ambientes-grid', mode: 'start' }
   };
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -122,10 +122,58 @@ if (navToggle && nav) {
 })();
 
 // ============================================
+// Atendimento: duas experiências na mesma seção
+// ============================================
+(() => {
+  const section = document.getElementById('contato');
+  if (!section) return;
+  const tabs = Array.from(section.querySelectorAll('[data-atendimento-tab]'));
+  const panels = Array.from(section.querySelectorAll('[data-atendimento-cenario]'));
+  if (tabs.length !== 2 || panels.length !== 2) return;
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  function activate(mode, focus = false) {
+    const chosen = tabs.find(tab => tab.dataset.atendimentoTab === mode);
+    if (!chosen) return;
+    const changed = section.dataset.atendimentoMode !== mode;
+    tabs.forEach(tab => {
+      const active = tab === chosen;
+      tab.setAttribute('aria-selected', String(active));
+      tab.tabIndex = active ? 0 : -1;
+      tab.classList.toggle('is-active', active);
+    });
+    panels.forEach(panel => {
+      const active = panel.dataset.atendimentoCenario === mode;
+      panel.hidden = !active;
+      panel.classList.remove('is-entering');
+      if (active && changed && section.dataset.atendimentoMode && !reducedMotion.matches) {
+        panel.classList.add('is-entering');
+      }
+    });
+    section.dataset.atendimentoMode = mode;
+    if (focus) chosen.focus();
+  }
+
+  tabs.forEach((tab, index) => {
+    tab.addEventListener('click', () => activate(tab.dataset.atendimentoTab));
+    tab.addEventListener('keydown', event => {
+      if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+      event.preventDefault();
+      const nextIndex = event.key === 'Home' ? 0
+        : event.key === 'End' ? tabs.length - 1
+        : (index + (event.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
+      activate(tabs[nextIndex].dataset.atendimentoTab, true);
+    });
+  });
+
+  activate('projeto');
+})();
+
+// ============================================
 // Revelação ao rolar
 // ============================================
 const revealTargets = document.querySelectorAll(
-  '.depoimento-intro, .depoimento-card, .ambiente-card, .atendimento-apresentacao, .atendimento-painel'
+  '.depoimento-intro, .depoimento-card, .ambiente-card, .atendimento-container'
 );
 const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 if ('IntersectionObserver' in window && !prefersReducedMotion) {
