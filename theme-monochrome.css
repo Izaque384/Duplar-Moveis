@@ -1422,77 +1422,45 @@ section[id] { scroll-margin-top: 0; }
   .hero-media .hero-poster { object-position: 53% center; }
 }
 
-/* Atendimento em dois caminhos: orçamento e área do cliente. */
+/* Atendimento: duas experiências sem seletor e com a altura da seção original. */
 .atendimento .atendimento-container {
   position: relative;
   z-index: 2;
   max-width: 1340px;
-  padding-top: clamp(3.3rem, 5.5vw, 5.3rem);
-  padding-bottom: clamp(3.7rem, 6vw, 6rem);
+  padding-top: 0;
+  padding-bottom: 0;
 }
-.atendimento-seletor {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1.5rem 2rem;
-  padding-bottom: clamp(1.25rem, 2.5vw, 1.8rem);
-  border-bottom: 1px solid var(--hairline);
-}
-.atendimento-seletor-legenda {
-  color: var(--silver);
-  font: 400 .65rem/1.6 var(--font-mono);
-  letter-spacing: .14em;
-  text-transform: uppercase;
-}
-.atendimento-abas {
-  display: flex;
-  align-items: stretch;
-  gap: .25rem;
-  padding: .26rem;
-  border: 1px solid var(--hairline);
-  background: rgba(245, 243, 239, .045);
-}
-.atendimento-aba {
-  appearance: none;
-  border: 1px solid transparent;
-  background: transparent;
-  color: var(--silver);
-  font: 500 .64rem/1.5 var(--font-mono);
-  letter-spacing: .075em;
-  text-transform: uppercase;
-  padding: .85rem 1.25rem;
-  min-height: 49px;
-  cursor: pointer;
-  transition: background .3s ease, color .3s ease, border-color .3s ease;
-}
-.atendimento-aba:hover { color: #fff; background: rgba(244, 242, 238, .09); }
-.atendimento-aba[aria-selected="true"] {
-  color: #17181a;
-  background: var(--cream-text);
-  border-color: var(--cream-text);
-}
-.atendimento-aba[aria-selected="true"]:hover { color: #17181a; }
 .atendimento .atendimento-cenario {
   width: 100%;
   max-width: none;
-  padding: clamp(2.4rem, 4.3vw, 4.3rem) 0 0;
+  padding-top: clamp(3.5rem, 6vw, 6rem);
+  padding-bottom: clamp(3.5rem, 6vw, 6rem);
 }
 .atendimento .atendimento-cenario[hidden] { display: none !important; }
-.atendimento-cenario.is-entering { animation: atendimento-entrada .45s var(--ease) both; }
+.atendimento-cenario.is-entering { animation: atendimento-entrada .38s var(--ease) both; }
 @keyframes atendimento-entrada {
-  from { opacity: 0; transform: translateY(10px); }
+  from { opacity: 0; transform: translateY(7px); }
   to { opacity: 1; transform: translateY(0); }
 }
+.atendimento-ilustracao {
+  position: absolute;
+  z-index: 0;
+  width: min(60vw, 760px);
+  height: auto;
+  right: -5%;
+  top: 51%;
+  transform: translateY(-50%);
+  color: #f4f2ee;
+  opacity: .035;
+  pointer-events: none;
+}
+.atendimento-projetos:focus-visible {
+  outline: 1px solid var(--silver);
+  outline-offset: .45rem;
+}
+.atendimento-cenario h2:focus { outline: none; }
 .atendimento-cenario-cliente .atendimento-painel {
   background: radial-gradient(ellipse at 100% 0%, rgba(244,242,238,.09), transparent 60%), #252629;
-}
-.atendimento-cliente-assinatura {
-  padding-left: 1rem;
-  border-left: 1px solid var(--hairline-bright);
-  color: var(--silver);
-  font: 400 .72rem/1.8 var(--font-mono);
-  letter-spacing: .025em;
-  max-width: 36ch;
 }
 .atendimento-cliente-botao { gap: .75rem; }
 .atendimento-cliente-nota {
@@ -1501,18 +1469,19 @@ section[id] { scroll-margin-top: 0; }
   text-align: center;
   margin-top: 1rem;
 }
-@media (max-width: 760px) {
-  .atendimento-seletor { align-items: stretch; flex-direction: column; gap: .85rem; }
-  .atendimento-abas { width: 100%; }
-  .atendimento-aba { flex: 1 1 0; min-width: 0; padding: .8rem .55rem; }
-}
 @media (max-width: 600px) {
-  .atendimento .atendimento-container { padding-top: 3rem; padding-bottom: 3.8rem; }
-  .atendimento .atendimento-cenario { padding-top: 2.2rem; }
-  .atendimento-aba { font-size: .6rem; letter-spacing: .04em; }
+  .atendimento .atendimento-cenario {
+    padding-top: clamp(3.2rem, 9vw, 4.6rem);
+    padding-bottom: clamp(3.2rem, 9vw, 4.6rem);
+  }
+  .atendimento-ilustracao {
+    width: 98vw;
+    right: -25%;
+    top: 45%;
+    opacity: .025;
+  }
   .atendimento-cliente-nota { margin-top: .85rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   .atendimento-cenario.is-entering { animation: none; }
-  .atendimento-aba { transition: none; }
 }
