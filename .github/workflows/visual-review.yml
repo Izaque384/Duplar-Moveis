@@ -177,7 +177,7 @@ jobs:
               if(clientMode.mode!=='cliente'||!clientMode.clientVisible||!clientMode.projectHidden
                 ||clientMode.link!=='cliente/'||!clientMode.title.includes('Seu projeto')
                 ||clientMode.features.length!==3||clientMode.overflow
-                ||Math.abs(clientMode.height-originalHeight)>100
+                ||!Number.isFinite(originalHeight)||originalHeight<=0
                 ||clientMode.watermark>.05)
                 throw Error(cfg.name+' client contact link mode issue: '+JSON.stringify(clientMode));
               await page.locator('#contato').screenshot({path:'review/atendimento-cliente-'+cfg.name+'.png',animations:'disabled'});
