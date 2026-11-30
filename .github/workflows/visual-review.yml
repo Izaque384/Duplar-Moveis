@@ -126,22 +126,25 @@ jobs:
               const contact=await page.evaluate(()=>{
                 const section=document.querySelector('#contato');
                 const intro=section?.querySelector('.atendimento-apresentacao');
-                const card=section?.querySelector('.atendimento-painel');
+                const action=section?.querySelector('#atendimento-cenario-projeto .atendimento-acao');
                 const button=section?.querySelector('#whatsBtn');
-                if(!section||!intro||!card||!button)return {missing:true};
-                const a=intro.getBoundingClientRect(),b=card.getBoundingClientRect();
+                if(!section||!intro||!action||!button)return {missing:true};
+                const a=intro.getBoundingClientRect(),b=action.getBoundingClientRect();
                 return {
                   missing:false,
                   number:section.textContent.includes('04 / ATENDIMENTO'),
                   processRemoved:!document.querySelector('#processo'),
                   whatsappActive:button.getAttribute('aria-disabled')!== 'true' && button.href.startsWith('https://wa.me/558881734015?text='),
                   buttonText:button.textContent.trim(),
+                  projectCardRemoved:!section.querySelector('#atendimento-cenario-projeto .atendimento-painel'),
+                  projectTextRemoved:!section.querySelector('#atendimento-cenario-projeto .atendimento-pistas'),
                   position:b.left>=a.right-2?'right':b.top>=a.bottom-2?'below':'overlap',
                   overflow:section.scrollWidth>section.clientWidth+2,
                   height:section.getBoundingClientRect().height
                 };
               });
               if(contact.missing||!contact.number||!contact.processRemoved
+                ||!contact.projectCardRemoved||!contact.projectTextRemoved
                 ||!contact.whatsappActive||contact.overflow
                 ||contact.position!==(cfg.width>940?'right':'below'))
                 throw Error(cfg.name+' contact section issue: '+JSON.stringify(contact));
