@@ -379,6 +379,14 @@ test('seção 04 tem altura compacta e alterna pelo link Já sou cliente',()=>{
  assert.ok(section.includes('O acesso por código no WhatsApp está em preparação.'));
  assert.ok(section.includes('href="cliente/"'),'Portal preservado');
  assert.equal((section.match(/id="whatsBtn"/g)||[]).length,1,'WhatsApp original preservado');
+ const project=section.split('id="atendimento-cenario-projeto"',2)[1]?.split('id="atendimento-cenario-cliente"',1)[0] || '';
+ assert.ok(project.includes('class="atendimento-acao"'),'Botão sem card na experiência de orçamento');
+ assert.ok(!project.includes('class="atendimento-painel"'),'Card do orçamento removido');
+ for(const removed of ['COMECE SEU PROJETO','Para iniciar uma conversa, você pode nos contar:',
+   'Qual ambiente deseja planejar','Em qual cidade fica o projeto','Que ideias ou referências já tem']) {
+   assert.ok(!project.includes(removed),'Texto do card removido: '+removed);
+ }
+ assert.ok(section.includes('SEU ESPAÇO NA DUPLAR'),'Card próprio da área do cliente mantido');
  assert.match(section,/class="atendimento-ilustracao"[^>]*aria-hidden="true"/);
  assert.ok(!section.includes('Adobe Stock'),'Não usar imagem com marca d’água');
  assert.ok(script.includes("activate('projeto')"));
