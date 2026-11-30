@@ -1422,6 +1422,18 @@ section[id] { scroll-margin-top: 0; }
   .hero-media .hero-poster { object-position: 53% center; }
 }
 
+/* Atendimento: versão de orçamento sem card, apenas ação WhatsApp. */
+.atendimento-acao {
+  min-width: 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.atendimento-acao .atendimento-botao {
+  max-width: 480px;
+}
+
 /* Atendimento: duas experiências sem seletor e com a altura da seção original. */
 .atendimento .atendimento-container {
   position: relative;
