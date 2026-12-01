@@ -1492,7 +1492,7 @@ section[id] { scroll-margin-top: 0; }
   z-index: 0;
   width: min(60vw, 760px);
   height: auto;
-  right: -5%;
+  right: 0;
   top: 51%;
   transform: translateY(-50%);
   color: #f4f2ee;
@@ -1521,7 +1521,7 @@ section[id] { scroll-margin-top: 0; }
   }
   .atendimento-ilustracao {
     width: 98vw;
-    right: -25%;
+    right: 0;
     top: 45%;
     opacity: .025;
   }
