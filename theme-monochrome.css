@@ -1422,16 +1422,49 @@ section[id] { scroll-margin-top: 0; }
   .hero-media .hero-poster { object-position: 53% center; }
 }
 
-/* Atendimento: versão de orçamento sem card, apenas ação WhatsApp. */
+/* Atendimento: dois botões diretos, sem cards e sem seletor.
+   Área do cliente em branco; WhatsApp com contorno editorial. */
 .atendimento-acao {
   min-width: 0;
   width: 100%;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: clamp(.75rem, 1.3vw, 1rem);
 }
 .atendimento-acao .atendimento-botao {
   max-width: 480px;
+  min-height: 58px;
+  padding: .95rem 1.2rem;
+  font-size: .69rem;
+  letter-spacing: .11em;
+}
+.atendimento .atendimento-acao .atendimento-cliente-switch {
+  gap: .7rem;
+  background: var(--cream-text);
+  border: 1px solid var(--cream-text);
+  color: var(--charcoal);
+}
+.atendimento .atendimento-acao .atendimento-cliente-switch:hover {
+  background: #fff;
+  border-color: #fff;
+  color: var(--charcoal);
+}
+.atendimento .atendimento-acao #whatsBtn {
+  background: transparent;
+  border: 1px solid var(--hairline-bright);
+  color: var(--cream-text);
+  opacity: 1;
+}
+.atendimento .atendimento-acao #whatsBtn:hover:not([aria-disabled="true"]) {
+  background: rgba(244,242,238,.065);
+  border-color: var(--cream-text);
+  color: #fff;
+}
+.atendimento .atendimento-acao #whatsBtn[aria-disabled="true"] {
+  color: var(--silver);
+  opacity: .85;
 }
 
 /* Atendimento: duas experiências sem seletor e com a altura da seção original. */
