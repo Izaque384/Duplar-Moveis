@@ -359,7 +359,7 @@ test('portfólio exibe apenas fotografias, sem nomes, numeração ou degradês s
  assert.ok(!theme.includes('.ambiente-card::after'),'Tema não deve escurecer as fotos com degradê');
 });
 
-test('seção 04 tem altura compacta e alterna pelo link Já sou cliente',()=>{
+test('seção 04 exibe botão branco de cliente e WhatsApp transparente à direita',()=>{
  const html=readFileSync('index.html','utf8');
  const script=readFileSync('script.js','utf8');
  const css=readFileSync('theme-monochrome.css','utf8');
@@ -367,7 +367,8 @@ test('seção 04 tem altura compacta e alterna pelo link Já sou cliente',()=>{
  assert.equal((section.match(/role="tablist"/g)||[]).length,0,'Sem seletor de abas');
  assert.equal((section.match(/atendimento-aba/g)||[]).length,0,'Sem botões de modo');
  assert.equal((section.match(/role="region"/g)||[]).length,2,'Duas experiências completas');
- assert.match(section,/href="cliente\/" data-atendimento-switch="cliente"[^>]*>Já sou cliente/);
+ assert.match(section,/class="btn btn-primary atendimento-botao atendimento-cliente-switch" data-atendimento-switch="cliente"/);
+ assert.match(section,/href="cliente\/" class="btn btn-primary atendimento-botao atendimento-cliente-switch"/);
  assert.match(section,/href="#contato" data-atendimento-switch="projeto"[^>]*>Quero um projeto/);
  assert.match(section,/id="atendimento-cenario-cliente"[\s\S]*?hidden>/);
  assert.ok(!section.includes('Explorar projetos'),'O link foi substituído');
@@ -380,7 +381,18 @@ test('seção 04 tem altura compacta e alterna pelo link Já sou cliente',()=>{
  assert.ok(section.includes('href="cliente/"'),'Portal preservado');
  assert.equal((section.match(/id="whatsBtn"/g)||[]).length,1,'WhatsApp original preservado');
  const project=section.split('id="atendimento-cenario-projeto"',2)[1]?.split('id="atendimento-cenario-cliente"',1)[0] || '';
- assert.ok(project.includes('class="atendimento-acao"'),'Botão sem card na experiência de orçamento');
+ assert.ok(project.includes('class="atendimento-acao"'),'Botões sem card na experiência de orçamento');
+ const intro=project.split('class="atendimento-apresentacao"',2)[1]?.split('class="atendimento-acao"',1)[0] || '';
+ assert.ok(!intro.includes('Já sou cliente'),'Link antigo não aparece mais junto ao texto');
+ const actions=project.split('class="atendimento-acao"',2)[1] || '';
+ assert.ok(actions.includes('data-atendimento-switch="cliente"'),'Botão cliente à direita');
+ assert.ok(actions.includes('id="whatsBtn"'),'Botão WhatsApp à direita');
+ assert.ok(actions.indexOf('data-atendimento-switch="cliente"') < actions.indexOf('id="whatsBtn"'),'Cliente em cima, WhatsApp abaixo');
+ assert.ok(actions.includes('class="btn btn-ghost contact-channel is-pending atendimento-botao atendimento-whatsapp"'),'WhatsApp usa estilo de contorno');
+ assert.ok(!project.includes('</div>>'),'HTML válido sem símbolo extra');
+ assert.ok(css.includes('.atendimento .atendimento-acao #whatsBtn {'),'Contorno com transparência garantido no tema');
+ assert.ok(css.includes('background: transparent;'),'Fundo transparente');
+ assert.ok(css.includes('.atendimento .atendimento-acao .atendimento-cliente-switch {'),'Botão cliente branco');
  assert.ok(!project.includes('class="atendimento-painel"'),'Card do orçamento removido');
  for(const removed of ['COMECE SEU PROJETO','Para iniciar uma conversa, você pode nos contar:',
    'Qual ambiente deseja planejar','Em qual cidade fica o projeto','Que ideias ou referências já tem']) {
