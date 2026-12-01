@@ -138,6 +138,23 @@ jobs:
                   buttonText:button.textContent.trim(),
                   projectCardRemoved:!section.querySelector('#atendimento-cenario-projeto .atendimento-painel'),
                   projectTextRemoved:!section.querySelector('#atendimento-cenario-projeto .atendimento-pistas'),
+                  customerButtonInAction:!!action.querySelector('.atendimento-cliente-switch[data-atendimento-switch="cliente"]'),
+                  customerLinkRemovedFromIntro:!intro.querySelector('[data-atendimento-switch="cliente"]'),
+                  actionButtons:[...action.querySelectorAll('a')].length,
+                  contrast: (() => {
+                    const client=action.querySelector('.atendimento-cliente-switch');
+                    const clientStyle=getComputedStyle(client), whatsappStyle=getComputedStyle(button);
+                    const clientRect=client.getBoundingClientRect(), whatsappRect=button.getBoundingClientRect();
+                    return {
+                      clientFilled:clientStyle.backgroundColor!=='rgba(0, 0, 0, 0)',
+                      whatsappTransparent:whatsappStyle.backgroundColor==='rgba(0, 0, 0, 0)',
+                      whatsappBorder:parseFloat(whatsappStyle.borderTopWidth)>=1 && whatsappStyle.borderTopStyle==='solid',
+                      sameWidth:Math.abs(clientRect.width-whatsappRect.width)<2,
+                      stacked:whatsappRect.top>=clientRect.bottom,
+                      clientColor:clientStyle.color,
+                      whatsappColor:whatsappStyle.color
+                    };
+                  })(),
                   position:b.left>=a.right-2?'right':b.top>=a.bottom-2?'below':'overlap',
                   overflow:section.scrollWidth>section.clientWidth+2,
                   height:section.getBoundingClientRect().height
@@ -145,12 +162,16 @@ jobs:
               });
               if(contact.missing||!contact.number||!contact.processRemoved
                 ||!contact.projectCardRemoved||!contact.projectTextRemoved
+                ||!contact.customerButtonInAction||!contact.customerLinkRemovedFromIntro
+                ||contact.actionButtons!==2||!contact.contrast.clientFilled
+                ||!contact.contrast.whatsappTransparent||!contact.contrast.whatsappBorder
+                ||!contact.contrast.sameWidth||!contact.contrast.stacked
                 ||!contact.whatsappActive||contact.overflow
                 ||contact.position!==(cfg.width>940?'right':'below'))
                 throw Error(cfg.name+' contact section issue: '+JSON.stringify(contact));
               console.log('PASS contact '+cfg.name+' '+JSON.stringify(contact));
 
-              // Link editorial alterna a mesma seção, sem a altura adicional do seletor.
+              // Botão branco alterna a mesma seção; WhatsApp usa contorno sem preenchimento.
               const clientToggle=page.locator('[data-atendimento-switch="cliente"]');
               const projectToggle=page.locator('[data-atendimento-switch="projeto"]');
               if(await page.locator('.atendimento-seletor, .atendimento-abas').count())
