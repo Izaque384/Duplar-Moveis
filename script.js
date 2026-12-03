@@ -77,7 +77,11 @@ if (navToggle && nav) {
     } else if (rule.mode === 'portfolio') {
       // Centraliza visualmente a introdução junto ao início da galeria:
       // não pula o título nem deixa uma grande área vazia acima dele.
-      visibleTop = headerHeight + Math.max(16, Math.min(112, (available - bounds.height) * .17));
+      // No celular, mantém a borda inicial do portfólio alinhada ao cabeçalho,
+      // mesmo após a redução editorial dos títulos e espaçamentos.
+      visibleTop = headerHeight + (window.innerWidth <= 600
+        ? 22
+        : Math.max(16, Math.min(112, (available - bounds.height) * .17)));
     }
 
     const maxScroll = Math.max(0, document.documentElement.scrollHeight - viewport);

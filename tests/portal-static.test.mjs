@@ -391,6 +391,7 @@ test('portfólio mantém grade editorial e remove fotografias de baixa qualidade
   assert.ok(theme.includes('grid-template-columns: minmax(0, 1fr);'),'Layout celular em uma coluna');
 
   assert.ok(theme.includes('MOBILE EDITORIAL'),'Ajustes mobile editoriais presentes');
+  assert.ok(script.includes('window.innerWidth <= 600'),'Navegação enquadra a seção de projetos sem faixa vazia no celular');
   assert.ok(theme.includes('grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr);'),'Duas colunas de fotos preservadas no celular');
   assert.ok(theme.includes('@media (max-width: 359px)'),'Fallback para celulares muito estreitos');
   assert.ok(theme.includes('.site-header .logo-texto'),'Logotipo completo preservado');
