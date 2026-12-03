@@ -107,7 +107,11 @@ jobs:
           assert Path('assets/video/duplar-detalhes-wide.mp4').stat().st_size > 1_000_000, 'Desktop video too small'
           assert Path('assets/video/duplar-detalhes-mobile.mp4').stat().st_size > 500_000, 'Mobile video too small'
           assert '04 / ATENDIMENTO' in html, 'Contact section number missing'
-          assert 'class="atendimento-painel"' in html, 'Contact panel missing'
+          assert 'class="atendimento-painel"' not in html, 'Obsolete intermediate customer panel remains'
+          contact_section=html.split('<!-- ATENDIMENTO / CONVERSÃO FINAL -->',1)[1].split('</section>',1)[0]
+          assert 'id="atendimento-cenario-cliente"' not in contact_section, 'Intermediate customer screen remains'
+          assert 'data-atendimento-switch=' not in contact_section, 'Customer button must not toggle a section'
+          assert 'href="cliente/" class="btn btn-primary atendimento-botao atendimento-cliente-switch"' in contact_section, 'Direct customer portal button missing'
           assert 'id="whatsBtn"' in html, 'Contact activation element missing'
           assert 'contactNote' not in html, 'Removed contact note still present'
           assert 'Vamos entender o seu espaço.' not in html, 'Removed headline still present'
