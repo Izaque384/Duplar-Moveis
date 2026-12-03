@@ -367,6 +367,9 @@ test('portfólio mantém grade editorial e remove fotografias de baixa qualidade
     assert.ok(!section.includes(path),'Galeria não pode apontar para foto removida: '+path);
   }
   assert.ok(section.includes('data-portfolio-tile="bancadas"'),'Bancada remanescente identificada corretamente');
+  const pendentes = section.match(/<img src="assets\\/img\\/portfolio-duplar\\/cozinha-pendentes-ripado\\.webp"[^>]+>/)?.[0] || '';
+  assert.match(pendentes, /width="720" height="901"/, 'Foto da cozinha sem faixa do Instagram, com proporção atualizada');
+
   assert.ok(!section.includes('cozinha-planejada-full.jpg'),'Foto horizontal retirada do portfólio');
   assert.ok(!section.includes('cozinha-planejada-full.webp'),'Versão WebP horizontal também retirada');
   const cozinhas=section.split('data-portfolio-tile="cozinhas"')[1]?.split('</button>')[0] || '';
