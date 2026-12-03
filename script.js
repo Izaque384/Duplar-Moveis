@@ -374,7 +374,7 @@ if (lightbox && cards.length) {
     slides: [...card.querySelectorAll('.portfolio-frame')],
     current: 0,
     visible: false,
-    delay: 5900 + index * 530,
+    delay: 4700 + index * 300,
     timeout: null
   }));
 

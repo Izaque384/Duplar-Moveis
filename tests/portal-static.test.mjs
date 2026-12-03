@@ -348,12 +348,12 @@ test('portfólio mantém grade editorial e remove fotografias de baixa qualidade
   const base=readFileSync('styles.css','utf8');
   const theme=readFileSync('theme-monochrome.css','utf8');
   const section=html.slice(html.indexOf('<div class="ambientes-grid" id="galeria">'),html.indexOf('<div class="gallery-cta-card">'));
-  assert.equal((section.match(/<button class="ambiente-card portfolio-tile/g)||[]).length,7,'Sete blocos fotográficos após a curadoria');
-  assert.equal((section.match(/class="portfolio-frame/g)||[]).length,15,'Cinco fotos originais e dez novas');
-  assert.equal((section.match(/class="portfolio-frame is-active"/g)||[]).length,7,'Cada bloco começa com foto visível');
-  assert.equal((section.match(/data-full=/g)||[]).length,15,'Todas podem ser ampliadas');
-  assert.equal((section.match(/data-legenda=/g)||[]).length,15,'Legendas apenas no lightbox');
-  assert.equal((section.match(/data-portfolio-tile=/g)||[]).length,7);
+  assert.equal((section.match(/<button class="ambiente-card portfolio-tile/g)||[]).length,6,'Seis blocos fotográficos equilibrados');
+  assert.equal((section.match(/class="portfolio-frame/g)||[]).length,14,'Quatro fotos originais e dez novas');
+  assert.equal((section.match(/class="portfolio-frame is-active"/g)||[]).length,6,'Cada bloco começa com foto visível');
+  assert.equal((section.match(/data-full=/g)||[]).length,14,'Todas podem ser ampliadas');
+  assert.equal((section.match(/data-legenda=/g)||[]).length,14,'Legendas apenas no lightbox');
+  assert.equal((section.match(/data-portfolio-tile=/g)||[]).length,6);
   const filenames=["cozinha-fendi","area-gourmet-tijolinho","cozinha-pendentes-ripado","escritorio-painel-led","sala-painel-iluminado","quarto-cabeceira-ripada","quarto-penteadeira","cozinha-nichos-led","quarto-infantil-ripado","cozinha-bancada-iluminada"];
   for(const name of filenames){
     const path='assets/img/portfolio-duplar/'+name+'.webp';
@@ -373,11 +373,14 @@ test('portfólio mantém grade editorial e remove fotografias de baixa qualidade
   assert.equal((cozinhas.match(/class="portfolio-frame/g)||[]).length,4,'Quatro fotos verticais no slide de cozinhas');
   assert.ok(section.includes('class="portfolio-columns"'),'Colunas editoriais independentes');
   assert.equal((section.match(/class="portfolio-column"/g)||[]).length,3,'Três colunas no desktop');
-  assert.equal((section.match(/style="aspect-ratio: [0-9]+ [/] [0-9]+;"/g)||[]).length,7,'Proporções originais declaradas nos blocos');
+  assert.equal((section.match(/style="aspect-ratio: [0-9]+ [/] [0-9]+;"/g)||[]).length,6,'Proporções originais declaradas nos blocos');
   assert.ok(theme.includes('object-fit: contain;'),'As fotos são mostradas inteiras');
   assert.ok(theme.includes('transition: aspect-ratio'),'Altura acompanha slides suavemente');
   assert.ok(script.includes('const syncAspect = (state, frame) =>'),'Proporção dinâmica por slide');
   assert.ok(script.includes('syncAspect(state, state.slides[next])'),'Troca ajusta a proporção');
+  assert.ok(!section.includes('projeto-06-full.jpg'),'Foto do escritório branco retirada da galeria');
+  assert.ok(!section.includes('data-portfolio-tile="detalhes"'),'Bloco isolado removido');
+  assert.ok(script.includes('delay: 4700 + index * 300,'),'Slides alternam mais rápido e continuam desencontrados');
   for(const overlay of ['ambiente-legenda','ambiente-nome','ambiente-ver','card-index']){
     assert.ok(!section.includes(overlay),'Nenhum texto sobre a foto: '+overlay);
   }

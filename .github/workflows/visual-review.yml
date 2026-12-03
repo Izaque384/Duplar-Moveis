@@ -91,12 +91,15 @@ jobs:
                   }),
                   noCrop:frames.every(frame=>getComputedStyle(frame.querySelector('img')).objectFit==='contain'),
                   independentColumns:grid.querySelectorAll('.portfolio-column').length,
+                  columnCounts:[...grid.querySelectorAll('.portfolio-column')].map(col=>col.querySelectorAll('.portfolio-tile').length),
+                  whiteOfficeRemoved:!grid.querySelector('[data-portfolio-tile="detalhes"]') && !frames.some(f=>(f.dataset.full||'').includes('projeto-06')),
                   fade:getComputedStyle(frames[0]).transitionDuration
                 };
               });
-              if(portfolio.tiles!==7||portfolio.frames!==15||portfolio.active!==7||
+              if(portfolio.tiles!==6||portfolio.frames!==14||portfolio.active!==6||
                 portfolio.newPhotos!==10||portfolio.overlays!==0||portfolio.overflow||
                 !portfolio.proportionsMatch||!portfolio.noCrop||portfolio.independentColumns!==3||
+                !portfolio.columnCounts.every(n=>n===2)||!portfolio.whiteOfficeRemoved||
                 !portfolio.horizontalKitchenRemoved||portfolio.kitchenSlides!==4||
                 portfolio.columns!==(cfg.width>1100?3:cfg.width>700?2:1)||
                 parseFloat(portfolio.fade)>.01)
