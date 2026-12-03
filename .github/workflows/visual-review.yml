@@ -173,8 +173,9 @@ jobs:
                   buttonText:button.textContent.trim(),
                   projectCardRemoved:!section.querySelector('#atendimento-cenario-projeto .atendimento-painel'),
                   projectTextRemoved:!section.querySelector('#atendimento-cenario-projeto .atendimento-pistas'),
-                  customerButtonInAction:!!action.querySelector('.atendimento-cliente-switch[data-atendimento-switch="cliente"]'),
-                  customerLinkRemovedFromIntro:!intro.querySelector('[data-atendimento-switch="cliente"]'),
+                  customerButtonInAction:!!action.querySelector('.atendimento-cliente-switch[href="cliente/"]'),
+                  noIntermediateScreen:!section.querySelector('#atendimento-cenario-cliente'),
+                  customerLinkRemovedFromIntro:!intro.querySelector('.atendimento-cliente-switch'),
                   actionButtons:[...action.querySelectorAll('a')].length,
                   contrast: (() => {
                     const client=action.querySelector('.atendimento-cliente-switch');
@@ -197,7 +198,7 @@ jobs:
               });
               if(contact.missing||!contact.number||!contact.processRemoved
                 ||!contact.projectCardRemoved||!contact.projectTextRemoved
-                ||!contact.customerButtonInAction||!contact.customerLinkRemovedFromIntro
+                ||!contact.customerButtonInAction||!contact.noIntermediateScreen||!contact.customerLinkRemovedFromIntro
                 ||contact.actionButtons!==2||!contact.contrast.clientFilled
                 ||!contact.contrast.whatsappTransparent||!contact.contrast.whatsappBorder
                 ||!contact.contrast.sameWidth||!contact.contrast.stacked
@@ -206,42 +207,29 @@ jobs:
                 throw Error(cfg.name+' contact section issue: '+JSON.stringify(contact));
               console.log('PASS contact '+cfg.name+' '+JSON.stringify(contact));
 
-              // Botão branco alterna a mesma seção; WhatsApp usa contorno sem preenchimento.
-              const clientToggle=page.locator('[data-atendimento-switch="cliente"]');
-              const projectToggle=page.locator('[data-atendimento-switch="projeto"]');
-              if(await page.locator('.atendimento-seletor, .atendimento-abas').count())
-                throw Error(cfg.name+' oversized contact selector was not removed');
-              const originalHeight=await page.locator('#contato').evaluate(el=>el.getBoundingClientRect().height);
-              await clientToggle.click();
-              const clientMode=await page.evaluate(()=>{
-                const section=document.querySelector('#contato');
-                const project=document.querySelector('#atendimento-cenario-projeto');
-                const client=document.querySelector('#atendimento-cenario-cliente');
-                const link=client.querySelector('.atendimento-cliente-botao');
-                return {
-                  mode:section.dataset.atendimentoMode,
-                  clientVisible:!client.hidden,
-                  projectHidden:project.hidden,
-                  link:link?.getAttribute('href'),
-                  title:client.querySelector('h2')?.textContent,
-                  features:[...client.querySelectorAll('.atendimento-pista p')].map(e=>e.textContent.trim()),
-                  overflow:section.scrollWidth>section.clientWidth+2,
-                  height:section.getBoundingClientRect().height,
-                  watermark:parseFloat(getComputedStyle(section.querySelector('.atendimento-ilustracao')).opacity)
-                };
-              });
-              if(clientMode.mode!=='cliente'||!clientMode.clientVisible||!clientMode.projectHidden
-                ||clientMode.link!=='cliente/'||!clientMode.title.includes('Seu projeto')
-                ||clientMode.features.length!==3||clientMode.overflow
-                ||!Number.isFinite(originalHeight)||originalHeight<=0
-                ||clientMode.watermark>.05)
-                throw Error(cfg.name+' client contact link mode issue: '+JSON.stringify(clientMode));
-              await page.locator('#contato').screenshot({path:'review/atendimento-cliente-'+cfg.name+'.png',animations:'disabled'});
-              await projectToggle.press('Enter');
-              if(await page.locator('#atendimento-cenario-projeto').isHidden()
-                ||!await page.locator('#atendimento-cenario-cliente').isHidden())
-                throw Error(cfg.name+' returning to project through keyboard link failed');
-              console.log('PASS discreet dual-mode contact '+cfg.name+' '+JSON.stringify(clientMode));
+              // O botão branco deve navegar diretamente para o portal real, sem uma segunda tela.
+              const clientButton=page.locator('#contato .atendimento-cliente-switch');
+              if(await clientButton.getAttribute('href')!=='cliente/' ||
+                 await page.locator('#atendimento-cenario-cliente, [data-atendimento-switch]').count())
+                throw Error(cfg.name+' customer CTA still uses intermediate screen');
+              await clientButton.click();
+              await page.waitForURL(url=>url.pathname.startsWith('/cliente/'));
+              const portal=await page.evaluate(()=>({
+                path:location.pathname,
+                title:document.title,
+                login:!!document.getElementById('entryScreen'),
+                clientForm:!!document.getElementById('phoneForm')
+              }));
+              if(!portal.path.startsWith('/cliente/') ||
+                 !portal.title.includes('Área do cliente') ||
+                 !portal.login || !portal.clientForm)
+                throw Error(cfg.name+' customer CTA did not open real portal: '+JSON.stringify(portal));
+              await page.screenshot({path:'review/portal-'+cfg.name+'.png',animations:'disabled'});
+              await page.goBack({waitUntil:'domcontentloaded'});
+              await page.locator('#contato .atendimento-cliente-switch').waitFor({state:'visible'});
+              if(await page.locator('#atendimento-cenario-cliente').count())
+                throw Error(cfg.name+' intermediate client screen was recreated after navigation');
+              console.log('PASS direct customer portal '+cfg.name+' '+JSON.stringify(portal));
 
               const contacts=await page.evaluate(()=>{
                 const footer=document.querySelector('.site-footer');

@@ -1467,7 +1467,7 @@ section[id] { scroll-margin-top: 0; }
   opacity: .85;
 }
 
-/* Atendimento: duas experiências sem seletor e com a altura da seção original. */
+/* Atendimento: seção única compacta; área do cliente acessada diretamente pelo botão. */
 .atendimento .atendimento-container {
   position: relative;
   z-index: 2;
@@ -1481,12 +1481,6 @@ section[id] { scroll-margin-top: 0; }
   padding-top: clamp(3.5rem, 6vw, 6rem);
   padding-bottom: clamp(3.5rem, 6vw, 6rem);
 }
-.atendimento .atendimento-cenario[hidden] { display: none !important; }
-.atendimento-cenario.is-entering { animation: atendimento-entrada .38s var(--ease) both; }
-@keyframes atendimento-entrada {
-  from { opacity: 0; transform: translateY(7px); }
-  to { opacity: 1; transform: translateY(0); }
-}
 .atendimento-ilustracao {
   position: absolute;
   z-index: 0;
@@ -1499,21 +1493,6 @@ section[id] { scroll-margin-top: 0; }
   opacity: .035;
   pointer-events: none;
 }
-.atendimento-projetos:focus-visible {
-  outline: 1px solid var(--silver);
-  outline-offset: .45rem;
-}
-.atendimento-cenario h2:focus { outline: none; }
-.atendimento-cenario-cliente .atendimento-painel {
-  background: radial-gradient(ellipse at 100% 0%, rgba(244,242,238,.09), transparent 60%), #252629;
-}
-.atendimento-cliente-botao { gap: .75rem; }
-.atendimento-cliente-nota {
-  color: var(--text-muted);
-  font: 400 .68rem/1.65 var(--font-body);
-  text-align: center;
-  margin-top: 1rem;
-}
 @media (max-width: 600px) {
   .atendimento .atendimento-cenario {
     padding-top: clamp(3.2rem, 9vw, 4.6rem);
@@ -1525,12 +1504,7 @@ section[id] { scroll-margin-top: 0; }
     top: 45%;
     opacity: .025;
   }
-  .atendimento-cliente-nota { margin-top: .85rem; }
 }
-@media (prefers-reduced-motion: reduce) {
-  .atendimento-cenario.is-entering { animation: none; }
-}
-
 /* Portfólio editorial: colunas assimétricas e proporção real por fotografia. */
 .ambientes .ambientes-grid { display: block; }
 .ambientes .portfolio-columns {

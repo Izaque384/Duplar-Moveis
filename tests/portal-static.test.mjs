@@ -393,55 +393,29 @@ test('portfólio mantém grade editorial e remove fotografias de baixa qualidade
 });
 
 
-test('seção 04 exibe botão branco de cliente e WhatsApp transparente à direita',()=>{
- const html=readFileSync('index.html','utf8');
- const script=readFileSync('script.js','utf8');
- const css=readFileSync('theme-monochrome.css','utf8');
- const section=html.split('<!-- ATENDIMENTO / CONVERSÃO FINAL -->',2)[1]?.split('</section>',1)[0] || '';
- assert.equal((section.match(/role="tablist"/g)||[]).length,0,'Sem seletor de abas');
- assert.equal((section.match(/atendimento-aba/g)||[]).length,0,'Sem botões de modo');
- assert.equal((section.match(/role="region"/g)||[]).length,2,'Duas experiências completas');
- assert.match(section,/class="btn btn-primary atendimento-botao atendimento-cliente-switch" data-atendimento-switch="cliente"/);
- assert.match(section,/href="cliente\/" class="btn btn-primary atendimento-botao atendimento-cliente-switch"/);
- assert.match(section,/href="#contato" data-atendimento-switch="projeto"[^>]*>Quero um projeto/);
- assert.match(section,/id="atendimento-cenario-cliente"[\s\S]*?hidden>/);
- assert.ok(!section.includes('Explorar projetos'),'O link foi substituído');
- assert.ok(section.includes('04 / ATENDIMENTO'),'Projeto é o padrão');
- assert.ok(section.includes('04 / ÁREA DO CLIENTE'),'Modo cliente preservado');
- assert.ok(section.includes('Contratos e documentos'));
- assert.ok(section.includes('Notas fiscais'));
- assert.ok(section.includes('Andamento do projeto'));
- assert.ok(section.includes('O acesso por código no WhatsApp está em preparação.'));
- assert.ok(section.includes('href="cliente/"'),'Portal preservado');
- assert.equal((section.match(/id="whatsBtn"/g)||[]).length,1,'WhatsApp original preservado');
- const project=section.split('id="atendimento-cenario-projeto"',2)[1]?.split('id="atendimento-cenario-cliente"',1)[0] || '';
- assert.ok(project.includes('class="atendimento-acao"'),'Botões sem card na experiência de orçamento');
- const intro=project.split('class="atendimento-apresentacao"',2)[1]?.split('class="atendimento-acao"',1)[0] || '';
- assert.ok(!intro.includes('Já sou cliente'),'Link antigo não aparece mais junto ao texto');
- const actions=project.split('class="atendimento-acao"',2)[1] || '';
- assert.ok(actions.includes('data-atendimento-switch="cliente"'),'Botão cliente à direita');
- assert.ok(actions.includes('id="whatsBtn"'),'Botão WhatsApp à direita');
- assert.ok(actions.indexOf('data-atendimento-switch="cliente"') < actions.indexOf('id="whatsBtn"'),'Cliente em cima, WhatsApp abaixo');
- assert.ok(actions.includes('class="btn btn-ghost contact-channel is-pending atendimento-botao atendimento-whatsapp"'),'WhatsApp usa estilo de contorno');
- assert.ok(!project.includes('</div>>'),'HTML válido sem símbolo extra');
- assert.ok(css.includes('.atendimento .atendimento-acao #whatsBtn {'),'Contorno com transparência garantido no tema');
- assert.ok(css.includes('background: transparent;'),'Fundo transparente');
- assert.ok(css.includes('.atendimento .atendimento-acao .atendimento-cliente-switch {'),'Botão cliente branco');
- assert.ok(!project.includes('class="atendimento-painel"'),'Card do orçamento removido');
- for(const removed of ['COMECE SEU PROJETO','Para iniciar uma conversa, você pode nos contar:',
-   'Qual ambiente deseja planejar','Em qual cidade fica o projeto','Que ideias ou referências já tem']) {
-   assert.ok(!project.includes(removed),'Texto do card removido: '+removed);
- }
- assert.ok(section.includes('SEU ESPAÇO NA DUPLAR'),'Card próprio da área do cliente mantido');
- assert.match(section,/class="atendimento-ilustracao"[^>]*aria-hidden="true"/);
- assert.ok(!section.includes('Adobe Stock'),'Não usar imagem com marca d’água');
- assert.ok(script.includes("activate('projeto')"));
- assert.ok(script.includes("link.addEventListener('click'"));
- assert.ok(script.includes('chosen.querySelector(\'h2\')?.focus({ preventScroll: true })'));
- assert.ok(script.includes("contato: { selector: '#contato .atendimento-container', mode: 'center' }"));
- assert.ok(css.includes('padding-top: clamp(3.5rem, 6vw, 6rem);'),'Espaçamento anterior restaurado');
- assert.ok(css.includes('padding-bottom: clamp(3.5rem, 6vw, 6rem);'));
- assert.ok(css.includes('.atendimento .atendimento-cenario[hidden] { display: none !important; }'));
- assert.ok(css.includes('opacity: .035;'),'Marca d’água discreta');
- assert.ok(css.includes('@media (prefers-reduced-motion: reduce)'));
+test('seção 04 liga diretamente à área do cliente sem etapa intermediária',()=>{
+  const html=readFileSync('index.html','utf8');
+  const script=readFileSync('script.js','utf8');
+  const css=readFileSync('theme-monochrome.css','utf8');
+  const section=html.split('<!-- ATENDIMENTO / CONVERSÃO FINAL -->',2)[1]?.split('</section>',1)[0] || '';
+  assert.equal((section.match(/role="region"/g)||[]).length,1,'Uma única experiência de atendimento');
+  assert.equal((section.match(/href="cliente\\/"/g)||[]).length,1,'Um único acesso direto ao portal');
+  assert.match(section,/href="cliente\\/" class="btn btn-primary atendimento-botao atendimento-cliente-switch"/);
+  assert.ok(existsSync('cliente/index.html'),'O destino do botão existe');
+  assert.ok(!section.includes('id="atendimento-cenario-cliente"'),'Tela intermediária removida');
+  assert.ok(!section.includes('04 \\/ ÁREA DO CLIENTE'),'Sem apresentação intermediária');
+  assert.ok(!section.includes('SEU ESPAÇO NA DUPLAR'),'Sem card informativo intermediário');
+  assert.ok(!section.includes('Acessar área do cliente'),'Sem segundo clique');
+  assert.ok(!section.includes('data-atendimento-switch'),'O link não é interceptado por alternância');
+  assert.ok(!script.includes('data-atendimento-switch'),'Sem preventDefault do botão cliente');
+  assert.ok(!css.includes('.atendimento-cenario-cliente'),'Estilos da tela removida limpos');
+  assert.ok(section.includes('04 / ATENDIMENTO'),'Atendimento permanece intacto');
+  assert.equal((section.match(/id="whatsBtn"/g)||[]).length,1,'WhatsApp preservado');
+  assert.ok(section.includes('class="btn btn-ghost contact-channel is-pending atendimento-botao atendimento-whatsapp"'),'WhatsApp com contorno');
+  assert.ok(css.includes('.atendimento .atendimento-acao .atendimento-cliente-switch {'),'Botão cliente branco');
+  assert.ok(css.includes('.atendimento .atendimento-acao #whatsBtn {'),'Botão WhatsApp transparente');
+  assert.ok(section.includes('class="atendimento-ilustracao"'),'Marca d’água preservada');
+  assert.ok(script.includes("contato: { selector: '#contato .atendimento-container', mode: 'center' }"),'Navegação para atendimento preservada');
+  assert.ok(css.includes('padding-top: clamp(3.5rem, 6vw, 6rem);'),'Altura compacta preservada');
 });
+

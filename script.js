@@ -122,44 +122,7 @@ if (navToggle && nav) {
 })();
 
 // ============================================
-// Atendimento: alternância pelo link editorial, sem seletor adicional.
-// ============================================
-(() => {
-  const section = document.getElementById('contato');
-  if (!section) return;
-  const switches = Array.from(section.querySelectorAll('[data-atendimento-switch]'));
-  const panels = Array.from(section.querySelectorAll('[data-atendimento-cenario]'));
-  if (switches.length !== 2 || panels.length !== 2) return;
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-
-  function activate(mode, moveFocus = false) {
-    const chosen = panels.find(panel => panel.dataset.atendimentoCenario === mode);
-    if (!chosen) return;
-    const changed = section.dataset.atendimentoMode !== mode;
-    panels.forEach(panel => {
-      const active = panel === chosen;
-      panel.hidden = !active;
-      panel.classList.remove('is-entering');
-      if (active && changed && section.dataset.atendimentoMode && !reducedMotion.matches) {
-        panel.classList.add('is-entering');
-      }
-    });
-    section.dataset.atendimentoMode = mode;
-    // O link que recebeu o clique foi ocultado: direciona o foco ao novo título.
-    if (moveFocus) chosen.querySelector('h2')?.focus({ preventScroll: true });
-  }
-
-  switches.forEach(link => {
-    link.addEventListener('click', event => {
-      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-      event.preventDefault();
-      activate(link.dataset.atendimentoSwitch, true);
-    });
-  });
-
-  activate('projeto');
-})();
-
+// Atendimento: o botão de cliente é um link nativo para cliente/.
 // ============================================
 // Revelação ao rolar
 // ============================================
