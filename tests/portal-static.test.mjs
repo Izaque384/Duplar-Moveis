@@ -399,11 +399,11 @@ test('seção 04 liga diretamente à área do cliente sem etapa intermediária',
   const css=readFileSync('theme-monochrome.css','utf8');
   const section=html.split('<!-- ATENDIMENTO / CONVERSÃO FINAL -->',2)[1]?.split('</section>',1)[0] || '';
   assert.equal((section.match(/role="region"/g)||[]).length,1,'Uma única experiência de atendimento');
-  assert.equal((section.match(/href="cliente\\/"/g)||[]).length,1,'Um único acesso direto ao portal');
-  assert.match(section,/href="cliente\\/" class="btn btn-primary atendimento-botao atendimento-cliente-switch"/);
+  assert.equal((section.match(/href="cliente[/]"/g)||[]).length,1,'Um único acesso direto ao portal');
+  assert.match(section,/href="cliente[/]" class="btn btn-primary atendimento-botao atendimento-cliente-switch"/);
   assert.ok(existsSync('cliente/index.html'),'O destino do botão existe');
   assert.ok(!section.includes('id="atendimento-cenario-cliente"'),'Tela intermediária removida');
-  assert.ok(!section.includes('04 \\/ ÁREA DO CLIENTE'),'Sem apresentação intermediária');
+  assert.ok(!section.includes('04 / ÁREA DO CLIENTE'),'Sem apresentação intermediária');
   assert.ok(!section.includes('SEU ESPAÇO NA DUPLAR'),'Sem card informativo intermediário');
   assert.ok(!section.includes('Acessar área do cliente'),'Sem segundo clique');
   assert.ok(!section.includes('data-atendimento-switch'),'O link não é interceptado por alternância');
