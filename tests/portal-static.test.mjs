@@ -342,22 +342,37 @@ test('todos os formulários assíncronos guardam a referência antes de await',(
  assert.ok(admin.includes('buttonBusy(form,false)'));
 });
 
-test('portfólio exibe apenas fotografias, sem nomes, numeração ou degradês sobre as imagens',()=>{
- const html=readFileSync('index.html','utf8');
- const base=readFileSync('styles.css','utf8');
- const theme=readFileSync('theme-monochrome.css','utf8');
- const section=html.slice(html.indexOf('<div class="ambientes-grid" id="galeria">'),html.indexOf('<div class="gallery-cta-card">'));
- const cards=[...section.matchAll(/<button class="ambiente-card" type="button" aria-label="Ampliar foto: [^"]+"/g)];
- assert.equal(cards.length,6,'Seis fotos preservadas e com nomes acessíveis');
- assert.equal((section.match(/<picture>/g)||[]).length,6,'Fotos e formatos responsivos preservados');
- assert.equal((section.match(/data-full=/g)||[]).length,6,'Abertura em tela cheia preservada');
- assert.equal((section.match(/data-legenda=/g)||[]).length,6,'Descrição mantida apenas para o lightbox');
- for(const overlay of ['ambiente-legenda','ambiente-nome','ambiente-ver','card-index']){
-   assert.ok(!section.includes(overlay),'Texto sobre a foto não pode aparecer: '+overlay);
- }
- assert.ok(!base.includes('.ambiente-card::after'),'Base não deve escurecer as fotos com degradê');
- assert.ok(!theme.includes('.ambiente-card::after'),'Tema não deve escurecer as fotos com degradê');
+test('portfólio apresenta grade editorial e transição suave com as 14 fotos enviadas',()=>{
+  const html=readFileSync('index.html','utf8');
+  const script=readFileSync('script.js','utf8');
+  const base=readFileSync('styles.css','utf8');
+  const theme=readFileSync('theme-monochrome.css','utf8');
+  const section=html.slice(html.indexOf('<div class="ambientes-grid" id="galeria">'),html.indexOf('<div class="gallery-cta-card">'));
+  assert.equal((section.match(/<button class="ambiente-card portfolio-tile/g)||[]).length,9,'Nove blocos fotográficos');
+  assert.equal((section.match(/class="portfolio-frame/g)||[]).length,20,'Seis fotos originais e quatorze novas');
+  assert.equal((section.match(/class="portfolio-frame is-active"/g)||[]).length,9,'Cada bloco começa com foto visível');
+  assert.equal((section.match(/data-full=/g)||[]).length,20,'Todas podem ser ampliadas');
+  assert.equal((section.match(/data-legenda=/g)||[]).length,20,'Legendas apenas no lightbox');
+  assert.equal((section.match(/data-portfolio-tile=/g)||[]).length,9);
+  const filenames=["cozinha-fendi","home-office-amadeirado","area-gourmet-tijolinho","cozinha-pendentes-ripado","banheiro-marmorizado","escritorio-painel-led","sala-painel-iluminado","recepcao-comercial","quarto-cabeceira-ripada","quarto-penteadeira","cozinha-nichos-led","quarto-infantil-ripado","cozinha-bancada-iluminada","ambiente-integrado-claro"];
+  for(const name of filenames){
+    const path='assets/img/portfolio-duplar/'+name+'.webp';
+    assert.ok(existsSync(path),'Foto recortada incluída: '+path);
+    assert.ok(section.includes(path),'Foto recortada vinculada à galeria: '+path);
+    assert.ok(readFileSync(path).length>5000,'Imagem válida: '+path);
+  }
+  for(const overlay of ['ambiente-legenda','ambiente-nome','ambiente-ver','card-index']){
+    assert.ok(!section.includes(overlay),'Nenhum texto sobre a foto: '+overlay);
+  }
+  assert.ok(!base.includes('.ambiente-card::after'),'Sem degradê base');
+  assert.ok(!theme.includes('.ambiente-card::after'),'Sem degradê tema');
+  assert.ok(theme.includes('grid-template-columns: repeat(12, minmax(0, 1fr));'),'Grade assimétrica no desktop');
+  assert.ok(theme.includes('.portfolio-frame.is-active'),'Slides com transição');
+  assert.ok(script.includes('prefers-reduced-motion: reduce'),'Acessibilidade do movimento');
+  assert.ok(script.includes('state.visible && !document.hidden'),'Slides pausam fora da tela');
+  assert.ok(script.includes('galleryEntries.indexOf(frame)'),'Lightbox abre a foto visível');
 });
+
 
 test('seção 04 exibe botão branco de cliente e WhatsApp transparente à direita',()=>{
  const html=readFileSync('index.html','utf8');

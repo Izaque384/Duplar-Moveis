@@ -67,6 +67,28 @@ jobs:
               });
               const broken=imageStates.filter(img=>!img.width||!img.complete);
               if(broken.length)throw Error(cfg.name+' broken or undecoded gallery images: '+JSON.stringify(broken));
+              const portfolio=await page.evaluate(()=>{
+                const section=document.querySelector('#ambientes');
+                const grid=section.querySelector('.ambientes-grid');
+                const tiles=[...grid.querySelectorAll('.portfolio-tile')];
+                const frames=[...grid.querySelectorAll('.portfolio-frame')];
+                const columns=getComputedStyle(grid).gridTemplateColumns.trim().split(/\s+/).length;
+                return {
+                  tiles:tiles.length,frames:frames.length,
+                  active:frames.filter(f=>f.classList.contains('is-active')).length,
+                  columns,
+                  newPhotos:frames.filter(f=>(f.dataset.full||'').includes('/portfolio-duplar/')).length,
+                  overlays:grid.querySelectorAll('.ambiente-legenda,.ambiente-nome,.card-index').length,
+                  overflow:section.scrollWidth>section.clientWidth+2,
+                  fade:getComputedStyle(frames[0]).transitionDuration
+                };
+              });
+              if(portfolio.tiles!==9||portfolio.frames!==20||portfolio.active!==9||
+                portfolio.newPhotos!==14||portfolio.overlays!==0||portfolio.overflow||
+                portfolio.columns!==(cfg.width>1100?12:cfg.width>760?2:1)||
+                portfolio.fade!=='0s')
+                throw Error(cfg.name+' editorial portfolio issue: '+JSON.stringify(portfolio));
+              console.log('PASS editorial portfolio '+cfg.name+' '+JSON.stringify(portfolio));
               await page.waitForTimeout(200);
               const dims=await page.evaluate(()=>({scroll:document.documentElement.scrollWidth,inner:innerWidth}));
               if(dims.scroll>dims.inner+2)throw Error(cfg.name+' horizontal overflow '+JSON.stringify(dims));
