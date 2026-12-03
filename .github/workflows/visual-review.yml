@@ -83,8 +83,8 @@ jobs:
                   fade:getComputedStyle(frames[0]).transitionDuration
                 };
               });
-              if(portfolio.tiles!==9||portfolio.frames!==20||portfolio.active!==9||
-                portfolio.newPhotos!==14||portfolio.overlays!==0||portfolio.overflow||
+              if(portfolio.tiles!==7||portfolio.frames!==16||portfolio.active!==7||
+                portfolio.newPhotos!==10||portfolio.overlays!==0||portfolio.overflow||
                 portfolio.columns!==(cfg.width>1100?12:cfg.width>760?2:1)||
                 parseFloat(portfolio.fade)>.01)
                 throw Error(cfg.name+' editorial portfolio issue: '+JSON.stringify(portfolio));

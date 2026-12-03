@@ -1633,8 +1633,7 @@ section[id] { scroll-margin-top: 0; }
     grid-row: auto;
     aspect-ratio: 4 / 3;
   }
-  .ambientes .portfolio-tile--portrait,
-  .ambientes .portfolio-tile[data-portfolio-tile="banheiros"] { aspect-ratio: 5 / 6; }
+  .ambientes .portfolio-tile--portrait { aspect-ratio: 5 / 6; }
   .ambientes .portfolio-frame { transform: translate3d(8px, 0, 0) scale(1.012); }
   .ambientes .gallery-cta-card { grid-column: 1 / -1; grid-row: auto; min-height: 290px; }
 }

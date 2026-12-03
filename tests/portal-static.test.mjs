@@ -342,25 +342,31 @@ test('todos os formulários assíncronos guardam a referência antes de await',(
  assert.ok(admin.includes('buttonBusy(form,false)'));
 });
 
-test('portfólio apresenta grade editorial e transição suave com as 14 fotos enviadas',()=>{
+test('portfólio mantém grade editorial e remove fotografias de baixa qualidade',()=>{
   const html=readFileSync('index.html','utf8');
   const script=readFileSync('script.js','utf8');
   const base=readFileSync('styles.css','utf8');
   const theme=readFileSync('theme-monochrome.css','utf8');
   const section=html.slice(html.indexOf('<div class="ambientes-grid" id="galeria">'),html.indexOf('<div class="gallery-cta-card">'));
-  assert.equal((section.match(/<button class="ambiente-card portfolio-tile/g)||[]).length,9,'Nove blocos fotográficos');
-  assert.equal((section.match(/class="portfolio-frame/g)||[]).length,20,'Seis fotos originais e quatorze novas');
-  assert.equal((section.match(/class="portfolio-frame is-active"/g)||[]).length,9,'Cada bloco começa com foto visível');
-  assert.equal((section.match(/data-full=/g)||[]).length,20,'Todas podem ser ampliadas');
-  assert.equal((section.match(/data-legenda=/g)||[]).length,20,'Legendas apenas no lightbox');
-  assert.equal((section.match(/data-portfolio-tile=/g)||[]).length,9);
-  const filenames=["cozinha-fendi","home-office-amadeirado","area-gourmet-tijolinho","cozinha-pendentes-ripado","banheiro-marmorizado","escritorio-painel-led","sala-painel-iluminado","recepcao-comercial","quarto-cabeceira-ripada","quarto-penteadeira","cozinha-nichos-led","quarto-infantil-ripado","cozinha-bancada-iluminada","ambiente-integrado-claro"];
+  assert.equal((section.match(/<button class="ambiente-card portfolio-tile/g)||[]).length,7,'Sete blocos fotográficos após a curadoria');
+  assert.equal((section.match(/class="portfolio-frame/g)||[]).length,16,'Seis fotos originais e dez novas');
+  assert.equal((section.match(/class="portfolio-frame is-active"/g)||[]).length,7,'Cada bloco começa com foto visível');
+  assert.equal((section.match(/data-full=/g)||[]).length,16,'Todas podem ser ampliadas');
+  assert.equal((section.match(/data-legenda=/g)||[]).length,16,'Legendas apenas no lightbox');
+  assert.equal((section.match(/data-portfolio-tile=/g)||[]).length,7);
+  const filenames=["cozinha-fendi","area-gourmet-tijolinho","cozinha-pendentes-ripado","escritorio-painel-led","sala-painel-iluminado","quarto-cabeceira-ripada","quarto-penteadeira","cozinha-nichos-led","quarto-infantil-ripado","cozinha-bancada-iluminada"];
   for(const name of filenames){
     const path='assets/img/portfolio-duplar/'+name+'.webp';
     assert.ok(existsSync(path),'Foto recortada incluída: '+path);
     assert.ok(section.includes(path),'Foto recortada vinculada à galeria: '+path);
     assert.ok(readFileSync(path).length>5000,'Imagem válida: '+path);
   }
+  for(const removed of ['home-office-amadeirado','banheiro-marmorizado','recepcao-comercial','ambiente-integrado-claro']){
+    const path='assets/img/portfolio-duplar/'+removed+'.webp';
+    assert.ok(!existsSync(path),'Arquivo sem qualidade removido: '+path);
+    assert.ok(!section.includes(path),'Galeria não pode apontar para foto removida: '+path);
+  }
+  assert.ok(section.includes('data-portfolio-tile="bancadas"'),'Bancada remanescente identificada corretamente');
   for(const overlay of ['ambiente-legenda','ambiente-nome','ambiente-ver','card-index']){
     assert.ok(!section.includes(overlay),'Nenhum texto sobre a foto: '+overlay);
   }
