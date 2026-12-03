@@ -105,6 +105,37 @@ jobs:
                 parseFloat(portfolio.fade)>.01)
                 throw Error(cfg.name+' editorial portfolio issue: '+JSON.stringify(portfolio));
               console.log('PASS editorial portfolio '+cfg.name+' '+JSON.stringify(portfolio));
+              const galleryCta=await page.evaluate(()=>{
+                const cta=document.querySelector('#ambientes .gallery-cta-center');
+                if(!cta)return {missing:true};
+                const heading=cta.querySelector('h3');
+                const link=cta.querySelector('a');
+                if(!heading||!link)return {missing:true};
+                const box=cta.getBoundingClientRect();
+                const h=heading.getBoundingClientRect();
+                const l=link.getBoundingClientRect();
+                const style=getComputedStyle(cta);
+                return {
+                  missing:false,
+                  text:heading.textContent.trim(),
+                  linkText:link.textContent.trim(),
+                  href:link.getAttribute('href'),
+                  noOldCard:!document.querySelector('#ambientes .gallery-cta-card'),
+                  children:cta.children.length,
+                  centered:Math.abs((h.left+h.width/2)-(box.left+box.width/2))<3 &&
+                    Math.abs((l.left+l.width/2)-(box.left+box.width/2))<3,
+                  background:style.backgroundColor,
+                  borderWidth:style.borderTopWidth,
+                  overflow:cta.scrollWidth>cta.clientWidth+2
+                };
+              });
+              if(galleryCta.missing||galleryCta.text!=='Imagine o que podemos criar para o seu ambiente.'||
+                !galleryCta.linkText.startsWith('Comece por uma conversa')||galleryCta.href!=='#contato'||
+                !galleryCta.noOldCard||galleryCta.children!==2||!galleryCta.centered||
+                galleryCta.background!=='rgba(0, 0, 0, 0)'||galleryCta.borderWidth!=='0px'||galleryCta.overflow)
+                throw Error(cfg.name+' centered portfolio CTA issue: '+JSON.stringify(galleryCta));
+              console.log('PASS simple centered portfolio CTA '+cfg.name);
+
               await page.waitForTimeout(200);
               const dims=await page.evaluate(()=>({scroll:document.documentElement.scrollWidth,inner:innerWidth}));
               if(dims.scroll>dims.inner+2)throw Error(cfg.name+' horizontal overflow '+JSON.stringify(dims));

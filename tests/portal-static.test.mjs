@@ -347,7 +347,7 @@ test('portfólio mantém grade editorial e remove fotografias de baixa qualidade
   const script=readFileSync('script.js','utf8');
   const base=readFileSync('styles.css','utf8');
   const theme=readFileSync('theme-monochrome.css','utf8');
-  const section=html.slice(html.indexOf('<div class="ambientes-grid" id="galeria">'),html.indexOf('<div class="gallery-cta-card">'));
+  const section=html.slice(html.indexOf('<div class="ambientes-grid" id="galeria">'),html.indexOf('<div class="gallery-cta-center">'));
   assert.equal((section.match(/<button class="ambiente-card portfolio-tile/g)||[]).length,6,'Seis blocos fotográficos equilibrados');
   assert.equal((section.match(/class="portfolio-frame/g)||[]).length,14,'Quatro fotos originais e dez novas');
   assert.equal((section.match(/class="portfolio-frame is-active"/g)||[]).length,6,'Cada bloco começa com foto visível');
@@ -393,6 +393,17 @@ test('portfólio mantém grade editorial e remove fotografias de baixa qualidade
   assert.ok(script.includes('prefers-reduced-motion: reduce'),'Acessibilidade do movimento');
   assert.ok(script.includes('state.visible && !document.hidden'),'Slides pausam fora da tela');
   assert.ok(script.includes('galleryEntries.indexOf(frame)'),'Lightbox abre a foto visível');
+  const cta=html.split('<div class="gallery-cta-center">',2)[1]?.split('</div>',1)[0] || '';
+  assert.ok(cta.includes('<h3>Imagine o que podemos criar para o seu ambiente.</h3>'),'Título central mantido');
+  assert.ok(cta.includes('href="#contato"'),'Link continua levando ao atendimento');
+  assert.ok(cta.includes('Comece por uma conversa'),'Texto do link mantido');
+  assert.ok(!cta.includes('Seu espaço, seu projeto'),'Sem sobretítulo');
+  assert.ok(!html.includes('gallery-cta-card'),'Card antigo removido do HTML');
+  assert.ok(!base.includes('.gallery-cta-card')&&!theme.includes('.gallery-cta-card'),'Estilos antigos do card removidos');
+  assert.ok(theme.includes('.ambientes .gallery-cta-center'),'CTA editorial simples');
+  assert.ok(theme.includes('align-items: center;')&&theme.includes('text-align: center;'),'Conteúdo centralizado');
+  assert.ok(theme.includes('background: transparent;')&&theme.includes('box-shadow: none;'),'Sem preenchimento ou sombra');
+
 });
 
 
