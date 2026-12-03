@@ -415,6 +415,16 @@ if (lightbox && cards.length) {
     timeout: null
   }));
 
+  // Cada imagem define a altura do seu próprio bloco, mesmo no carregamento lazy.
+  const syncAspect = (state, frame) => {
+    const img = frame?.querySelector('img');
+    if (!img) return;
+    const width = img.naturalWidth || Number(img.getAttribute('width'));
+    const height = img.naturalHeight || Number(img.getAttribute('height'));
+    if (width > 0 && height > 0) state.card.style.aspectRatio = `${width} / ${height}`;
+  };
+  states.forEach(state => syncAspect(state, state.slides[state.current]));
+
   const canRotate = state => state.slides.length > 1 &&
     state.visible && !document.hidden && !prefersReducedGalleryMotion.matches &&
     !isGalleryOpen && !state.card.matches(':hover') &&
@@ -427,6 +437,7 @@ if (lightbox && cards.length) {
     state.timeout = window.setTimeout(() => {
       if (!canRotate(state)) { refresh(state); return; }
       const next = (state.current + 1) % state.slides.length;
+      syncAspect(state, state.slides[next]);
       state.slides[state.current].classList.remove('is-active');
       state.slides[next].classList.add('is-active');
       state.current = next;

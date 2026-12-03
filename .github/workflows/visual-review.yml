@@ -72,7 +72,7 @@ jobs:
                 const grid=section.querySelector('.ambientes-grid');
                 const tiles=[...grid.querySelectorAll('.portfolio-tile')];
                 const frames=[...grid.querySelectorAll('.portfolio-frame')];
-                const columns=getComputedStyle(grid).gridTemplateColumns.trim().split(/\s+/).length;
+                const columns=getComputedStyle(grid.querySelector('.portfolio-columns')).gridTemplateColumns.trim().split(/\s+/).length;
                 return {
                   tiles:tiles.length,frames:frames.length,
                   active:frames.filter(f=>f.classList.contains('is-active')).length,
@@ -83,13 +83,22 @@ jobs:
                   horizontalKitchenRemoved:!frames.some(f=>(f.dataset.full||'').includes('cozinha-planejada-full')),
                   kitchenSlides:grid.querySelectorAll('[data-portfolio-tile="cozinhas"] .portfolio-frame').length,
                   flow:getComputedStyle(grid).gridAutoFlow,
+                  proportionsMatch:tiles.every(tile=>{
+                    const img=tile.querySelector('.portfolio-frame.is-active img');
+                    const r=tile.getBoundingClientRect();
+                    const expected=(img.naturalWidth||Number(img.getAttribute('width')))/(img.naturalHeight||Number(img.getAttribute('height')));
+                    return Math.abs(r.width/r.height-expected)<.025;
+                  }),
+                  noCrop:frames.every(frame=>getComputedStyle(frame.querySelector('img')).objectFit==='contain'),
+                  independentColumns:grid.querySelectorAll('.portfolio-column').length,
                   fade:getComputedStyle(frames[0]).transitionDuration
                 };
               });
               if(portfolio.tiles!==7||portfolio.frames!==15||portfolio.active!==7||
                 portfolio.newPhotos!==10||portfolio.overlays!==0||portfolio.overflow||
-                !portfolio.horizontalKitchenRemoved||portfolio.kitchenSlides!==4||portfolio.flow!=='row'||
-                portfolio.columns!==(cfg.width>1100?12:cfg.width>760?2:1)||
+                !portfolio.proportionsMatch||!portfolio.noCrop||portfolio.independentColumns!==3||
+                !portfolio.horizontalKitchenRemoved||portfolio.kitchenSlides!==4||
+                portfolio.columns!==(cfg.width>1100?3:cfg.width>700?2:1)||
                 parseFloat(portfolio.fade)>.01)
                 throw Error(cfg.name+' editorial portfolio issue: '+JSON.stringify(portfolio));
               console.log('PASS editorial portfolio '+cfg.name+' '+JSON.stringify(portfolio));

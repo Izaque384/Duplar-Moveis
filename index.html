@@ -98,8 +98,9 @@
       </div>
 
       <div class="ambientes-grid" id="galeria">
-
-        <button class="ambiente-card portfolio-tile portfolio-tile--hero" type="button" data-portfolio-tile="cozinhas" aria-label="Ampliar fotografias: Cozinhas sob medida">
+        <div class="portfolio-columns">
+        <div class="portfolio-column" aria-label="Coluna de projetos 1">
+        <button class="ambiente-card portfolio-tile portfolio-tile--hero" type="button" data-portfolio-tile="cozinhas" style="aspect-ratio: 720 / 952;" aria-label="Ampliar fotografias: Cozinhas sob medida">
           <picture class="portfolio-frame is-active" data-full="assets/img/portfolio-duplar/cozinha-nichos-led.webp" data-webp="assets/img/portfolio-duplar/cozinha-nichos-led.webp" data-legenda="Cozinha planejada com nichos iluminados e bancada" aria-hidden="true">
             <source srcset="assets/img/portfolio-duplar/cozinha-nichos-led.webp" type="image/webp">
             <img src="assets/img/portfolio-duplar/cozinha-nichos-led.webp" alt="Cozinha planejada com nichos iluminados, bancada preta e banquetas" width="720" height="952" loading="lazy" decoding="async">
@@ -118,7 +119,16 @@
           </picture>
         </button>
 
-        <button class="ambiente-card portfolio-tile portfolio-tile--portrait" type="button" data-portfolio-tile="quartos" aria-label="Ampliar fotografias: Quartos planejados">
+        <button class="ambiente-card portfolio-tile portfolio-tile--third" type="button" data-portfolio-tile="bancadas" style="aspect-ratio: 675 / 900;" aria-label="Ampliar fotografias: Bancadas planejadas">
+          <picture class="portfolio-frame is-active" data-full="assets/img/cozinha-bancada-full.jpg" data-webp="assets/img/cozinha-bancada-full.webp" data-legenda="Bancada gourmet — frente ripada retroiluminada e moldura de LED no nicho da geladeira" aria-hidden="true">
+            <source srcset="assets/img/cozinha-bancada-full.webp" type="image/webp">
+            <img src="assets/img/cozinha-bancada.jpg" alt="Bancada de cozinha com frente ripada retroiluminada, pendentes escuros e nicho iluminado para geladeira" width="675" height="900" loading="lazy" decoding="async">
+          </picture>
+        </button>
+        </div>
+
+        <div class="portfolio-column" aria-label="Coluna de projetos 2">
+        <button class="ambiente-card portfolio-tile portfolio-tile--portrait" type="button" data-portfolio-tile="quartos" style="aspect-ratio: 720 / 720;" aria-label="Ampliar fotografias: Quartos planejados">
           <picture class="portfolio-frame is-active" data-full="assets/img/portfolio-duplar/quarto-cabeceira-ripada.webp" data-webp="assets/img/portfolio-duplar/quarto-cabeceira-ripada.webp" data-legenda="Quarto com cabeceira e painel ripado" aria-hidden="true">
             <source srcset="assets/img/portfolio-duplar/quarto-cabeceira-ripada.webp" type="image/webp">
             <img src="assets/img/portfolio-duplar/quarto-cabeceira-ripada.webp" alt="Quarto com cabeceira estofada e painel ripado iluminado" width="720" height="720" loading="lazy" decoding="async">
@@ -133,18 +143,7 @@
           </picture>
         </button>
 
-        <button class="ambiente-card portfolio-tile portfolio-tile--medium" type="button" data-portfolio-tile="gourmet" aria-label="Ampliar fotografias: Áreas gourmet">
-          <picture class="portfolio-frame is-active" data-full="assets/img/portfolio-duplar/area-gourmet-tijolinho.webp" data-webp="assets/img/portfolio-duplar/area-gourmet-tijolinho.webp" data-legenda="Área gourmet planejada com tijolinhos e marcenaria" aria-hidden="true">
-            <source srcset="assets/img/portfolio-duplar/area-gourmet-tijolinho.webp" type="image/webp">
-            <img src="assets/img/portfolio-duplar/area-gourmet-tijolinho.webp" alt="Área gourmet com balcão de tijolinhos e estantes planejadas" width="720" height="865" loading="lazy" decoding="async">
-          </picture>
-          <picture class="portfolio-frame" data-full="assets/img/cozinha-gourmet-full.jpg" data-webp="assets/img/cozinha-gourmet-full.webp" data-legenda="Cozinha gourmet — ilha em mármore, torre quente e ripado amadeirado" aria-hidden="true">
-            <source srcset="assets/img/cozinha-gourmet-full.webp" type="image/webp">
-            <img src="assets/img/cozinha-gourmet.jpg" alt="Cozinha gourmet com ilha em mármore, marcenaria amadeirada e armários aéreos em vidro" width="675" height="900" loading="lazy" decoding="async">
-          </picture>
-        </button>
-
-        <button class="ambiente-card portfolio-tile portfolio-tile--wide" type="button" data-portfolio-tile="salas" aria-label="Ampliar fotografias: Salas e painéis">
+        <button class="ambiente-card portfolio-tile portfolio-tile--wide" type="button" data-portfolio-tile="salas" style="aspect-ratio: 720 / 859;" aria-label="Ampliar fotografias: Salas e painéis">
           <picture class="portfolio-frame is-active" data-full="assets/img/portfolio-duplar/sala-painel-iluminado.webp" data-webp="assets/img/portfolio-duplar/sala-painel-iluminado.webp" data-legenda="Sala com painel de TV ripado iluminado" aria-hidden="true">
             <source srcset="assets/img/portfolio-duplar/sala-painel-iluminado.webp" type="image/webp">
             <img src="assets/img/portfolio-duplar/sala-painel-iluminado.webp" alt="Sala com painel de televisão ripado em madeira e iluminação embutida" width="720" height="859" loading="lazy" decoding="async">
@@ -159,26 +158,34 @@
           </picture>
         </button>
 
-        <button class="ambiente-card portfolio-tile portfolio-tile--third" type="button" data-portfolio-tile="escritorios" aria-label="Ampliar fotografias: Escritórios e home offices">
-          <picture class="portfolio-frame is-active" data-full="assets/img/portfolio-duplar/escritorio-painel-led.webp" data-webp="assets/img/portfolio-duplar/escritorio-painel-led.webp" data-legenda="Escritório planejado com iluminação embutida" aria-hidden="true">
-            <source srcset="assets/img/portfolio-duplar/escritorio-painel-led.webp" type="image/webp">
-            <img src="assets/img/portfolio-duplar/escritorio-painel-led.webp" alt="Escritório planejado com nichos, armários e iluminação de LED" width="720" height="900" loading="lazy" decoding="async">
-          </picture>
-        </button>
-
-        <button class="ambiente-card portfolio-tile portfolio-tile--third" type="button" data-portfolio-tile="bancadas" aria-label="Ampliar fotografias: Bancadas planejadas">
-          <picture class="portfolio-frame is-active" data-full="assets/img/cozinha-bancada-full.jpg" data-webp="assets/img/cozinha-bancada-full.webp" data-legenda="Bancada gourmet — frente ripada retroiluminada e moldura de LED no nicho da geladeira" aria-hidden="true">
-            <source srcset="assets/img/cozinha-bancada-full.webp" type="image/webp">
-            <img src="assets/img/cozinha-bancada.jpg" alt="Bancada de cozinha com frente ripada retroiluminada, pendentes escuros e nicho iluminado para geladeira" width="675" height="900" loading="lazy" decoding="async">
-          </picture>
-        </button>
-
-        <button class="ambiente-card portfolio-tile portfolio-tile--third" type="button" data-portfolio-tile="detalhes" aria-label="Ampliar fotografias: Detalhes sob medida">
+        <button class="ambiente-card portfolio-tile portfolio-tile--third" type="button" data-portfolio-tile="detalhes" style="aspect-ratio: 675 / 900;" aria-label="Ampliar fotografias: Detalhes sob medida">
           <picture class="portfolio-frame is-active" data-full="assets/img/projeto-06-full.jpg" data-webp="assets/img/projeto-06-full.webp" data-legenda="Ambiente com marcenaria sob medida realizado pela Duplar Móveis" aria-hidden="true">
             <source srcset="assets/img/projeto-06-full.webp" type="image/webp">
             <img src="assets/img/projeto-06.jpg" alt="Ambiente com móveis sob medida produzido pela Duplar Móveis" width="675" height="900" loading="lazy" decoding="async">
           </picture>
         </button>
+        </div>
+
+        <div class="portfolio-column" aria-label="Coluna de projetos 3">
+        <button class="ambiente-card portfolio-tile portfolio-tile--medium" type="button" data-portfolio-tile="gourmet" style="aspect-ratio: 720 / 865;" aria-label="Ampliar fotografias: Áreas gourmet">
+          <picture class="portfolio-frame is-active" data-full="assets/img/portfolio-duplar/area-gourmet-tijolinho.webp" data-webp="assets/img/portfolio-duplar/area-gourmet-tijolinho.webp" data-legenda="Área gourmet planejada com tijolinhos e marcenaria" aria-hidden="true">
+            <source srcset="assets/img/portfolio-duplar/area-gourmet-tijolinho.webp" type="image/webp">
+            <img src="assets/img/portfolio-duplar/area-gourmet-tijolinho.webp" alt="Área gourmet com balcão de tijolinhos e estantes planejadas" width="720" height="865" loading="lazy" decoding="async">
+          </picture>
+          <picture class="portfolio-frame" data-full="assets/img/cozinha-gourmet-full.jpg" data-webp="assets/img/cozinha-gourmet-full.webp" data-legenda="Cozinha gourmet — ilha em mármore, torre quente e ripado amadeirado" aria-hidden="true">
+            <source srcset="assets/img/cozinha-gourmet-full.webp" type="image/webp">
+            <img src="assets/img/cozinha-gourmet.jpg" alt="Cozinha gourmet com ilha em mármore, marcenaria amadeirada e armários aéreos em vidro" width="675" height="900" loading="lazy" decoding="async">
+          </picture>
+        </button>
+
+        <button class="ambiente-card portfolio-tile portfolio-tile--third" type="button" data-portfolio-tile="escritorios" style="aspect-ratio: 720 / 900;" aria-label="Ampliar fotografias: Escritórios e home offices">
+          <picture class="portfolio-frame is-active" data-full="assets/img/portfolio-duplar/escritorio-painel-led.webp" data-webp="assets/img/portfolio-duplar/escritorio-painel-led.webp" data-legenda="Escritório planejado com iluminação embutida" aria-hidden="true">
+            <source srcset="assets/img/portfolio-duplar/escritorio-painel-led.webp" type="image/webp">
+            <img src="assets/img/portfolio-duplar/escritorio-painel-led.webp" alt="Escritório planejado com nichos, armários e iluminação de LED" width="720" height="900" loading="lazy" decoding="async">
+          </picture>
+        </button>
+        </div>
+        </div>
 
         <div class="gallery-cta-card">
           <span class="eyebrow">Seu espaço, seu projeto</span>

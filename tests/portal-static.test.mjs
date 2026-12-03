@@ -371,13 +371,21 @@ test('portfólio mantém grade editorial e remove fotografias de baixa qualidade
   assert.ok(!section.includes('cozinha-planejada-full.webp'),'Versão WebP horizontal também retirada');
   const cozinhas=section.split('data-portfolio-tile="cozinhas"')[1]?.split('data-portfolio-tile="quartos"')[0] || '';
   assert.equal((cozinhas.match(/class="portfolio-frame/g)||[]).length,4,'Quatro fotos verticais no slide de cozinhas');
-  assert.ok(theme.includes('grid-auto-flow: row;'),'Grade mantém a ordem dos blocos, sem realocações inesperadas');
+  assert.ok(section.includes('class="portfolio-columns"'),'Colunas editoriais independentes');
+  assert.equal((section.match(/class="portfolio-column"/g)||[]).length,3,'Três colunas no desktop');
+  assert.equal((section.match(/style="aspect-ratio: [0-9]+ \\/ [0-9]+;"/g)||[]).length,7,'Proporções originais declaradas nos blocos');
+  assert.ok(theme.includes('object-fit: contain;'),'As fotos são mostradas inteiras');
+  assert.ok(theme.includes('transition: aspect-ratio'),'Altura acompanha slides suavemente');
+  assert.ok(script.includes('const syncAspect = (state, frame) =>'),'Proporção dinâmica por slide');
+  assert.ok(script.includes('syncAspect(state, state.slides[next])'),'Troca ajusta a proporção');
   for(const overlay of ['ambiente-legenda','ambiente-nome','ambiente-ver','card-index']){
     assert.ok(!section.includes(overlay),'Nenhum texto sobre a foto: '+overlay);
   }
   assert.ok(!base.includes('.ambiente-card::after'),'Sem degradê base');
   assert.ok(!theme.includes('.ambiente-card::after'),'Sem degradê tema');
-  assert.ok(theme.includes('grid-template-columns: repeat(12, minmax(0, 1fr));'),'Grade assimétrica no desktop');
+  assert.ok(theme.includes('grid-template-columns: minmax(0, 1.08fr) minmax(0, .94fr) minmax(0, 1fr);'),'Grade assimétrica no desktop');
+  assert.ok(theme.includes('grid-template-columns: repeat(2, minmax(0, 1fr));'),'Layout tablet em duas colunas');
+  assert.ok(theme.includes('grid-template-columns: minmax(0, 1fr);'),'Layout celular em uma coluna');
   assert.ok(theme.includes('.portfolio-frame.is-active'),'Slides com transição');
   assert.ok(script.includes('prefers-reduced-motion: reduce'),'Acessibilidade do movimento');
   assert.ok(script.includes('state.visible && !document.hidden'),'Slides pausam fora da tela');

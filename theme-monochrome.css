@@ -1531,37 +1531,40 @@ section[id] { scroll-margin-top: 0; }
   .atendimento-cenario.is-entering { animation: none; }
 }
 
-/* PORTFÓLIO EDITORIAL — malha assimétrica e fotos em transição suave.
-   Nenhum texto ou degradê cobre os trabalhos da Duplar. */
-.ambientes .ambientes-grid {
+/* Portfólio editorial: colunas assimétricas e proporção real por fotografia. */
+.ambientes .ambientes-grid { display: block; }
+.ambientes .portfolio-columns {
   display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  grid-auto-rows: clamp(112px, 10.8vw, 154px);
-  gap: clamp(.6rem, 1.25vw, 1rem);
-  /* A sequência editorial fecha em linhas completas (7+5, 5+7, 4+4+4).
-     Não reorganizar blocos com dense quando um slide for removido. */
-  grid-auto-flow: row;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, .94fr) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(.65rem, 1.25vw, 1.1rem);
+}
+.ambientes .portfolio-column {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(.65rem, 1.25vw, 1.1rem);
+  min-width: 0;
 }
 .ambientes .portfolio-tile {
-  grid-row: span 3;
+  display: block;
+  width: 100%;
+  flex: none;
   min-height: 0;
-  aspect-ratio: auto;
+  height: auto;
   border: 0;
-  background: #202124;
+  background: #1c1d1f;
   isolation: isolate;
+  overflow: hidden;
+  /* O JS também atualiza aspect-ratio a cada slide. */
+  transition: aspect-ratio 1.15s cubic-bezier(.2,.75,.3,1);
 }
-.ambientes .portfolio-tile--hero,
-.ambientes .portfolio-tile--wide { grid-column: span 7; }
-.ambientes .portfolio-tile--portrait,
-.ambientes .portfolio-tile--medium { grid-column: span 5; }
-.ambientes .portfolio-tile--third { grid-column: span 4; }
 .ambientes .portfolio-frame {
   position: absolute;
   inset: 0;
   display: block;
   overflow: hidden;
   opacity: 0;
-  transform: translate3d(14px, 0, 0) scale(1.015);
+  transform: translate3d(12px, 0, 0);
   transition: opacity 1.25s ease-in-out, transform 1.25s cubic-bezier(.2,.75,.3,1);
   pointer-events: none;
   z-index: 0;
@@ -1575,7 +1578,7 @@ section[id] { scroll-margin-top: 0; }
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
   object-position: center;
   filter: saturate(.92) brightness(.97);
   transform: none;
@@ -1591,8 +1594,7 @@ section[id] { scroll-margin-top: 0; }
   outline-offset: 4px;
 }
 .ambientes .gallery-cta-card {
-  grid-column: 1 / -1;
-  grid-row: span 2;
+  margin-top: clamp(.65rem, 1.25vw, 1.1rem);
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -1600,46 +1602,23 @@ section[id] { scroll-margin-top: 0; }
   min-height: 260px;
   padding: clamp(2rem, 5vw, 4rem);
 }
-@media (min-width: 761px) and (max-width: 1100px) {
-  .ambientes .ambientes-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-auto-rows: auto;
-    grid-auto-flow: row;
-  }
-  .ambientes .portfolio-tile {
-    grid-column: span 1;
-    grid-row: auto;
-    aspect-ratio: 4 / 5;
-  }
-  .ambientes .portfolio-tile--hero,
-  .ambientes .portfolio-tile--wide {
-    grid-column: span 2;
-    aspect-ratio: 16 / 9;
-  }
-  .ambientes .gallery-cta-card { grid-column: 1 / -1; grid-row: auto; }
-}
-@media (max-width: 760px) {
-  .ambientes .ambientes-grid {
-    grid-template-columns: minmax(0, 1fr);
-    grid-auto-rows: auto;
-    grid-auto-flow: row;
-    gap: .7rem;
-  }
-  .ambientes .portfolio-tile,
-  .ambientes .portfolio-tile--hero,
-  .ambientes .portfolio-tile--wide,
-  .ambientes .portfolio-tile--portrait,
-  .ambientes .portfolio-tile--medium,
-  .ambientes .portfolio-tile--third {
+@media (max-width: 1100px) {
+  .ambientes .portfolio-columns { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ambientes .portfolio-column:nth-child(3) {
     grid-column: 1 / -1;
-    grid-row: auto;
-    aspect-ratio: 4 / 3;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
   }
-  .ambientes .portfolio-tile--portrait { aspect-ratio: 5 / 6; }
-  .ambientes .portfolio-frame { transform: translate3d(8px, 0, 0) scale(1.012); }
-  .ambientes .gallery-cta-card { grid-column: 1 / -1; grid-row: auto; min-height: 290px; }
+}
+@media (max-width: 700px) {
+  .ambientes .portfolio-columns { grid-template-columns: minmax(0, 1fr); gap: .75rem; }
+  .ambientes .portfolio-column { gap: .75rem; }
+  .ambientes .portfolio-column:nth-child(3) { grid-column: auto; display: flex; }
+  .ambientes .portfolio-frame { transform: translate3d(8px, 0, 0); }
+  .ambientes .gallery-cta-card { margin-top: .75rem; min-height: 290px; }
 }
 @media (prefers-reduced-motion: reduce) {
+  .ambientes .portfolio-tile { transition: none; }
   .ambientes .portfolio-frame { transition: none; transform: none; }
 }
-
