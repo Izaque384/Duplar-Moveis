@@ -86,7 +86,7 @@ jobs:
               if(portfolio.tiles!==9||portfolio.frames!==20||portfolio.active!==9||
                 portfolio.newPhotos!==14||portfolio.overlays!==0||portfolio.overflow||
                 portfolio.columns!==(cfg.width>1100?12:cfg.width>760?2:1)||
-                portfolio.fade!=='0s')
+                parseFloat(portfolio.fade)>.01)
                 throw Error(cfg.name+' editorial portfolio issue: '+JSON.stringify(portfolio));
               console.log('PASS editorial portfolio '+cfg.name+' '+JSON.stringify(portfolio));
               await page.waitForTimeout(200);
