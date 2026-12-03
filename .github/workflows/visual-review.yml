@@ -80,11 +80,15 @@ jobs:
                   newPhotos:frames.filter(f=>(f.dataset.full||'').includes('/portfolio-duplar/')).length,
                   overlays:grid.querySelectorAll('.ambiente-legenda,.ambiente-nome,.card-index').length,
                   overflow:section.scrollWidth>section.clientWidth+2,
+                  horizontalKitchenRemoved:!frames.some(f=>(f.dataset.full||'').includes('cozinha-planejada-full')),
+                  kitchenSlides:grid.querySelectorAll('[data-portfolio-tile="cozinhas"] .portfolio-frame').length,
+                  flow:getComputedStyle(grid).gridAutoFlow,
                   fade:getComputedStyle(frames[0]).transitionDuration
                 };
               });
-              if(portfolio.tiles!==7||portfolio.frames!==16||portfolio.active!==7||
+              if(portfolio.tiles!==7||portfolio.frames!==15||portfolio.active!==7||
                 portfolio.newPhotos!==10||portfolio.overlays!==0||portfolio.overflow||
+                !portfolio.horizontalKitchenRemoved||portfolio.kitchenSlides!==4||portfolio.flow!=='row'||
                 portfolio.columns!==(cfg.width>1100?12:cfg.width>760?2:1)||
                 parseFloat(portfolio.fade)>.01)
                 throw Error(cfg.name+' editorial portfolio issue: '+JSON.stringify(portfolio));

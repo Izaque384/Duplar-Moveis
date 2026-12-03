@@ -1538,7 +1538,9 @@ section[id] { scroll-margin-top: 0; }
   grid-template-columns: repeat(12, minmax(0, 1fr));
   grid-auto-rows: clamp(112px, 10.8vw, 154px);
   gap: clamp(.6rem, 1.25vw, 1rem);
-  grid-auto-flow: row dense;
+  /* A sequência editorial fecha em linhas completas (7+5, 5+7, 4+4+4).
+     Não reorganizar blocos com dense quando um slide for removido. */
+  grid-auto-flow: row;
 }
 .ambientes .portfolio-tile {
   grid-row: span 3;

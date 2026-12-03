@@ -349,10 +349,10 @@ test('portfólio mantém grade editorial e remove fotografias de baixa qualidade
   const theme=readFileSync('theme-monochrome.css','utf8');
   const section=html.slice(html.indexOf('<div class="ambientes-grid" id="galeria">'),html.indexOf('<div class="gallery-cta-card">'));
   assert.equal((section.match(/<button class="ambiente-card portfolio-tile/g)||[]).length,7,'Sete blocos fotográficos após a curadoria');
-  assert.equal((section.match(/class="portfolio-frame/g)||[]).length,16,'Seis fotos originais e dez novas');
+  assert.equal((section.match(/class="portfolio-frame/g)||[]).length,15,'Cinco fotos originais e dez novas');
   assert.equal((section.match(/class="portfolio-frame is-active"/g)||[]).length,7,'Cada bloco começa com foto visível');
-  assert.equal((section.match(/data-full=/g)||[]).length,16,'Todas podem ser ampliadas');
-  assert.equal((section.match(/data-legenda=/g)||[]).length,16,'Legendas apenas no lightbox');
+  assert.equal((section.match(/data-full=/g)||[]).length,15,'Todas podem ser ampliadas');
+  assert.equal((section.match(/data-legenda=/g)||[]).length,15,'Legendas apenas no lightbox');
   assert.equal((section.match(/data-portfolio-tile=/g)||[]).length,7);
   const filenames=["cozinha-fendi","area-gourmet-tijolinho","cozinha-pendentes-ripado","escritorio-painel-led","sala-painel-iluminado","quarto-cabeceira-ripada","quarto-penteadeira","cozinha-nichos-led","quarto-infantil-ripado","cozinha-bancada-iluminada"];
   for(const name of filenames){
@@ -367,6 +367,11 @@ test('portfólio mantém grade editorial e remove fotografias de baixa qualidade
     assert.ok(!section.includes(path),'Galeria não pode apontar para foto removida: '+path);
   }
   assert.ok(section.includes('data-portfolio-tile="bancadas"'),'Bancada remanescente identificada corretamente');
+  assert.ok(!section.includes('cozinha-planejada-full.jpg'),'Foto horizontal retirada do portfólio');
+  assert.ok(!section.includes('cozinha-planejada-full.webp'),'Versão WebP horizontal também retirada');
+  const cozinhas=section.split('data-portfolio-tile="cozinhas"')[1]?.split('data-portfolio-tile="quartos"')[0] || '';
+  assert.equal((cozinhas.match(/class="portfolio-frame/g)||[]).length,4,'Quatro fotos verticais no slide de cozinhas');
+  assert.ok(theme.includes('grid-auto-flow: row;'),'Grade mantém a ordem dos blocos, sem realocações inesperadas');
   for(const overlay of ['ambiente-legenda','ambiente-nome','ambiente-ver','card-index']){
     assert.ok(!section.includes(overlay),'Nenhum texto sobre a foto: '+overlay);
   }
