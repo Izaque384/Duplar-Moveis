@@ -101,7 +101,7 @@ jobs:
                 !portfolio.proportionsMatch||!portfolio.noCrop||portfolio.independentColumns!==3||
                 !portfolio.columnCounts.every(n=>n===2)||!portfolio.whiteOfficeRemoved||
                 !portfolio.horizontalKitchenRemoved||portfolio.kitchenSlides!==4||
-                portfolio.columns!==(cfg.width>1100?3:cfg.width>700?2:1)||
+                portfolio.columns!==(cfg.width>1100?3:cfg.width>=360?2:1)||
                 parseFloat(portfolio.fade)>.01)
                 throw Error(cfg.name+' editorial portfolio issue: '+JSON.stringify(portfolio));
               console.log('PASS editorial portfolio '+cfg.name+' '+JSON.stringify(portfolio));
@@ -162,6 +162,43 @@ jobs:
                 || viewportCheck.contentTop<viewportCheck.headerBottom-3)
                 throw Error(cfg.name+' hero must fit one full screen with visible content: '+JSON.stringify(viewportCheck));
               console.log('PASS single-screen hero '+cfg.name+' '+JSON.stringify(viewportCheck));
+
+              // A versão de celular preserva logo completo e duas ações,
+              // e usa a mesma composição de imagens em colunas compactas.
+              if(cfg.width<=600){
+                const mobileLayout=await page.evaluate(()=>{
+                  const logo=document.querySelector('.logo-texto');
+                  const actions=[...document.querySelectorAll('.hero .hero-actions .btn')];
+                  const boxes=actions.map(a=>a.getBoundingClientRect());
+                  const cols=document.querySelector('.portfolio-columns');
+                  const colsCount=getComputedStyle(cols).gridTemplateColumns.trim().split(/\s+/).length;
+                  const footer=getComputedStyle(document.querySelector('.footer-socials')).gridTemplateColumns.trim().split(/\s+/).length;
+                  const heading=document.querySelector('#ambientes .section-heading-row h2');
+                  const container=heading.closest('.section-heading-row');
+                  const top=document.querySelector('.cine-top');
+                  const sig=top.querySelector('.cine-signature').getBoundingClientRect();
+                  const label=top.querySelector('.cine-eyebrow').getBoundingClientRect();
+                  return {
+                    logoVisible:getComputedStyle(logo).display!=='none'&&logo.getBoundingClientRect().width>0,
+                    columnCount:colsCount,
+                    footerColumns:footer,
+                    heroActions:actions.length,
+                    actionLayout:boxes.length===2&&Math.abs(boxes[0].top-boxes[1].top)<2?'paired':'stacked',
+                    actionFit:boxes.every(b=>b.left>=0&&b.right<=innerWidth+1),
+                    headingFit:heading.scrollWidth<=container.clientWidth+2,
+                    cineTop:label.bottom<=sig.bottom+35 && (innerWidth<360||label.right<=sig.left+12),
+                    pageOverflow:document.documentElement.scrollWidth>innerWidth+2
+                  };
+                });
+                if(!mobileLayout.logoVisible || mobileLayout.heroActions!==2||!mobileLayout.actionFit||
+                  mobileLayout.actionLayout!==(cfg.width>=360?'paired':'stacked')||
+                  mobileLayout.columnCount!==(cfg.width>=360?2:1)||
+                  mobileLayout.footerColumns!==2||!mobileLayout.headingFit||
+                  !mobileLayout.cineTop||mobileLayout.pageOverflow)
+                  throw Error(cfg.name+' mobile editorial structure issue: '+JSON.stringify(mobileLayout));
+                console.log('PASS preserved mobile composition '+cfg.name+' '+JSON.stringify(mobileLayout));
+              }
+
               const theme = await page.evaluate(()=>({
                 cssLoaded:[...document.styleSheets].some(s=>(s.href||'').includes('theme-monochrome.css')),
                 surface:getComputedStyle(document.querySelector('.ambientes')).backgroundColor,

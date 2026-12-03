@@ -1599,3 +1599,182 @@ section[id] { scroll-margin-top: 0; }
   .ambientes .portfolio-tile { transition: none; }
   .ambientes .portfolio-frame { transition: none; transform: none; }
 }
+
+
+/* ============================================
+   MOBILE EDITORIAL — mesma hierarquia visual do desktop.
+   Conserva fotos inteiras, títulos, vídeos e todos os canais.
+   Aplicável apenas a telas pequenas.
+   ============================================ */
+@media (max-width: 700px) {
+  .ambientes .portfolio-columns {
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr);
+    align-items: start;
+    gap: clamp(.42rem, 1.7vw, .7rem);
+  }
+  .ambientes .portfolio-column { gap: clamp(.42rem, 1.7vw, .7rem); }
+  .ambientes .portfolio-column:nth-child(3) {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+    gap: clamp(.42rem, 1.7vw, .7rem);
+  }
+}
+
+@media (max-width: 600px) {
+  :root { --edge-pad: clamp(1rem, 4.5vw, 1.45rem); }
+
+  /* Logotipo completo, navegação acessível, sem mudar o cabeçalho do desktop. */
+  .site-header .header-inner {
+    min-height: 70px;
+    padding: .65rem var(--edge-pad);
+    gap: .65rem;
+  }
+  .site-header .logo { min-width: 0; gap: .52rem; }
+  .site-header .logo-marca { height: clamp(35px, 9.5vw, 42px); flex: 0 0 auto; }
+  .site-header .logo-texto {
+    display: flex;
+    min-width: 0;
+    gap: .22rem;
+    padding-left: .55rem;
+    font-size: clamp(.91rem, 3.8vw, 1.12rem);
+  }
+  .site-header .logo-texto span {
+    font-size: clamp(.38rem, 1.65vw, .46rem);
+    letter-spacing: .12em;
+  }
+  .site-header .nav-toggle {
+    min-height: 44px;
+    min-width: 44px;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 44px;
+  }
+  .site-header .nav { width: min(85vw, 340px); padding: 2rem 1.65rem; }
+
+  /* O primeiro plano conserva título, subtítulo e dois caminhos de ação. */
+  .hero-content { width: 100%; max-width: 580px; min-width: 0; }
+  .hero h1 {
+    max-width: 16ch;
+    font-size: clamp(2.18rem, 8.5vw, 3.1rem);
+    line-height: 1.08;
+    letter-spacing: -.033em;
+  }
+  .hero-sub {
+    max-width: 36ch;
+    font-size: clamp(.87rem, 3.55vw, .98rem);
+    line-height: 1.6;
+  }
+  .hero-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+    max-width: 540px;
+    gap: .55rem;
+    align-items: stretch;
+  }
+  .hero .hero-actions .btn {
+    width: 100%;
+    min-width: 0;
+    min-height: 48px;
+    padding: .65rem .5rem;
+    gap: .3rem;
+    font-size: clamp(.56rem, 2.15vw, .68rem);
+    letter-spacing: .035em;
+    line-height: 1.35;
+    white-space: normal;
+  }
+  .hero-stock-note { font-size: .59rem; line-height: 1.45; }
+
+  /* Grade assimétrica em duas colunas, sem cortes e sem perder fotografias. */
+  .ambientes .section-inner {
+    padding-top: clamp(3.5rem, 10.5vw, 4.6rem);
+    padding-bottom: clamp(3.7rem, 11vw, 5rem);
+  }
+  .section-heading-row { gap: 1rem; padding-bottom: 1.15rem; margin-bottom: .75rem; }
+  .section-heading-row .eyebrow { margin-bottom: .9rem; }
+  .section-heading-row h2 {
+    font-size: clamp(2.02rem, 7.7vw, 2.75rem);
+    letter-spacing: -.035em;
+    line-height: 1.12;
+    margin-bottom: .65rem;
+  }
+  .section-intro { font-size: .87rem; line-height: 1.65; max-width: 38ch; margin-top: .8rem; }
+  .ambientes .portfolio-frame { transform: translate3d(5px,0,0); }
+  .ambientes .gallery-cta-center { margin-top: clamp(2.2rem, 7.2vw, 3rem); }
+  .ambientes .gallery-cta-center h3 {
+    font-size: clamp(1.88rem, 7.6vw, 2.6rem);
+    max-width: 20ch;
+    line-height: 1.14;
+    margin-bottom: 1.35rem;
+  }
+  .ambientes .gallery-cta-center .text-link { font-size: .62rem; }
+
+  /* Mantém o depoimento completo com tipografia proporcional. */
+  .depoimento-grid {
+    gap: 1.6rem;
+    padding-top: clamp(3.7rem, 10vw, 5rem);
+    padding-bottom: clamp(3.7rem, 10vw, 5rem);
+  }
+  .depoimento-intro h2 { font-size: clamp(2.15rem, 8vw, 2.95rem); max-width: 18ch; }
+  .depoimento-descricao { font-size: .9rem; line-height: 1.65; }
+  .depoimento-card { padding: clamp(1.25rem, 4.6vw, 1.8rem); }
+  .depoimento-citacao p { font-size: .9rem; line-height: 1.67; }
+
+  /* Preserva a assinatura à direita, como no filme de desktop. */
+  .cine-top { flex-direction: row; align-items: flex-start; gap: .55rem; }
+  .cine-eyebrow { max-width: 46%; font-size: .55rem; letter-spacing: .1em; }
+  .cine-signature {
+    max-width: 51%;
+    font-size: clamp(1rem, 3.65vw, 1.25rem);
+    line-height: 1.23;
+    text-align: right;
+  }
+  .cine-section .cine-scene h3 { font-size: clamp(2.65rem, 10.5vw, 4rem); max-width: 15ch; }
+  .cine-section .cine-scene p { max-width: 37ch; line-height: 1.53; }
+
+  /* Texto mais contido sem trocar os dois botões por outro componente. */
+  .atendimento .atendimento-cenario {
+    padding-top: clamp(3rem, 8.5vw, 4rem);
+    padding-bottom: clamp(3rem, 8.5vw, 4rem);
+  }
+  .atendimento-grid { gap: clamp(1.2rem, 4.3vw, 2rem); }
+  .atendimento h2 { font-size: clamp(2.17rem, 8.2vw, 3.2rem); max-width: 17ch; line-height: 1.1; }
+  .atendimento .cta-sub {
+    font-size: .94rem;
+    line-height: 1.68;
+    max-width: 39ch;
+    margin-bottom: .25rem;
+  }
+  .atendimento .atendimento-acao { gap: .65rem; }
+  .atendimento .atendimento-acao .atendimento-botao { min-height: 50px; padding: .8rem .9rem; }
+
+  /* Quatro canais continuam legíveis em 2 × 2. */
+  .site-footer .footer-inner { gap: 1.1rem; }
+  .site-footer .footer-icon-link { min-width: 0; }
+}
+
+/* Telefones pequenos mantêm duas colunas; aparelhos estreitíssimos recebem uma. */
+@media (max-width: 359px) {
+  .ambientes .portfolio-columns { grid-template-columns: minmax(0,1fr); }
+  .ambientes .portfolio-column:nth-child(3) {
+    grid-column: auto;
+    display: flex;
+  }
+  .hero-actions { grid-template-columns: minmax(0,1fr); gap: .5rem; }
+  .hero .hero-actions .btn { min-height: 41px; }
+  .hero h1 { font-size: clamp(2rem, 8.4vw, 2.3rem); }
+  .cine-top { flex-direction: column; gap: .45rem; }
+  .cine-eyebrow, .cine-signature { max-width: 100%; text-align: left; }
+  .cine-signature { font-size: 1rem; }
+}
+
+/* Preserva o enquadramento de uma tela em telefones baixos. */
+@media (max-width: 600px) and (max-height: 740px) {
+  .hero h1 { font-size: clamp(1.95rem, 7.75vw, 2.3rem); line-height: 1.05; margin-bottom: .65rem; }
+  .hero-sub { font-size: .84rem; line-height: 1.48; margin-bottom: .7rem; }
+  .hero .hero-actions .btn { min-height: 42px; padding: .58rem .4rem; font-size: .57rem; }
+  .hero-stock-note { margin-top: .45rem; }
+  .cine-section .cine-scene h3 { font-size: clamp(2.45rem, 9vw, 3.3rem); }
+}

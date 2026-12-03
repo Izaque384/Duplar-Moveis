@@ -389,6 +389,15 @@ test('portfólio mantém grade editorial e remove fotografias de baixa qualidade
   assert.ok(theme.includes('grid-template-columns: minmax(0, 1.08fr) minmax(0, .94fr) minmax(0, 1fr);'),'Grade assimétrica no desktop');
   assert.ok(theme.includes('grid-template-columns: repeat(2, minmax(0, 1fr));'),'Layout tablet em duas colunas');
   assert.ok(theme.includes('grid-template-columns: minmax(0, 1fr);'),'Layout celular em uma coluna');
+
+  assert.ok(theme.includes('MOBILE EDITORIAL'),'Ajustes mobile editoriais presentes');
+  assert.ok(theme.includes('grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr);'),'Duas colunas de fotos preservadas no celular');
+  assert.ok(theme.includes('@media (max-width: 359px)'),'Fallback para celulares muito estreitos');
+  assert.ok(theme.includes('.site-header .logo-texto'),'Logotipo completo preservado');
+  assert.ok(theme.includes('grid-template-columns: repeat(2, minmax(0, 1fr));'),'Botões principais em dupla');
+  assert.ok(theme.includes('.cine-top { flex-direction: row'),'Assinatura do filme preservada lado a lado');
+  assert.ok(theme.includes('.atendimento .atendimento-acao'),'Ações de contato preservadas');
+
   assert.ok(theme.includes('.portfolio-frame.is-active'),'Slides com transição');
   assert.ok(script.includes('prefers-reduced-motion: reduce'),'Acessibilidade do movimento');
   assert.ok(script.includes('state.visible && !document.hidden'),'Slides pausam fora da tela');
