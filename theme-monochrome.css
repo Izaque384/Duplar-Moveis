@@ -1465,7 +1465,7 @@ section[id] { scroll-margin-top: 0; }
   top: 51%;
   transform: translateY(-50%);
   color: #f4f2ee;
-  opacity: .035;
+  opacity: .03;
   pointer-events: none;
 }
 @media (max-width: 600px) {
@@ -1477,7 +1477,7 @@ section[id] { scroll-margin-top: 0; }
     width: 98vw;
     right: 0;
     top: 45%;
-    opacity: .025;
+    opacity: .02;
   }
 }
 /* Portfólio editorial: colunas assimétricas e proporção real por fotografia. */
