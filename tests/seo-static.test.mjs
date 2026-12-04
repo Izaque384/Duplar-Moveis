@@ -85,8 +85,13 @@ test('páginas de serviços publicadas com conteúdo exclusivo e ligações inte
     assert.equal(data['@graph'][1]['@type'], 'BreadcrumbList');
     assert.ok(!page.includes('noindex'));
   }
-  assert.ok(html.includes('id="especialidades"'));
-  assert.ok(html.includes('marcenaria sob medida em <em>Morrinhos, Ceará.</em>'));
+  assert.ok(!html.includes('id="especialidades"'),'Seção de especialidades removida da página inicial');
+  assert.ok(!html.includes('seo-specialties'),'Sem bloco extra de especialidades');
+  const footer = html.split('<footer class="site-footer">',2)[1]?.split('</footer>',1)[0] || '';
+  assert.ok(footer.includes('class="footer-service-links"'));
+  for (const slug of ['moveis-planejados','marcenaria-sob-medida','cozinhas-planejadas']) {
+    assert.ok(footer.includes('href="'+slug+'/"'),'Link discreto no rodapé para '+slug);
+  }
   assert.ok(html.includes('"addressLocality": "Morrinhos"'));
   const urls=sitemap.split('<loc>').slice(1).map(v=>v.split('</loc>',1)[0]);
   assert.equal(new Set(urls).size, 4);
