@@ -41,7 +41,7 @@ test('robots e sitemap anunciam apenas a página institucional, não o portal', 
   const robots = read('robots.txt');
   const sitemap = read('sitemap.xml');
   assert.ok(robots.includes('Sitemap: ' + domain + 'sitemap.xml'));
-  assert.equal((sitemap.match(/<loc>/g) || []).length, 4);
+  assert.equal((sitemap.match(/<loc>/g) || []).length, 1);
   assert.ok(sitemap.includes('<loc>' + domain + '</loc>'));
   assert.ok(!sitemap.includes('/cliente/'));
   assert.ok(!sitemap.includes('/admin'));
@@ -62,47 +62,21 @@ test('publicação gera arquivos de descoberta na raiz do site', () => {
   assert.ok(read('dist/sitemap.xml').includes('<loc>' + domain + '</loc>'));
 });
 
-
-test('páginas de serviços publicadas com conteúdo exclusivo e ligações internas', () => {
+test('landing e publicação não incluem as páginas de serviços removidas', () => {
   const html = read('index.html');
   const sitemap = read('sitemap.xml');
-  for(const [slug,keyword] of [['moveis-planejados','móveis planejados'],['marcenaria-sob-medida','marcenaria sob medida'],['cozinhas-planejadas','cozinhas planejadas']]){
-    const page = read(slug+'/index.html');
-    const url = domain+slug+'/';
-    assert.ok(html.includes('href="'+slug+'/"'), 'Link na página inicial para '+slug);
-    assert.ok(sitemap.includes('<loc>'+url+'</loc>'), 'Sitemap inclui '+url);
-    assert.ok(page.includes('<link rel="canonical" href="'+url+'">'));
-    assert.ok(page.includes('<h1 id="page-heading">'));
-    assert.ok(page.toLowerCase().includes(keyword));
-    assert.ok(page.includes('href="../#contato"'));
-    assert.ok(page.includes('href="../"'));
-    assert.ok(page.includes('name="description"'));
-    assert.ok(page.includes('type="application/ld+json"'));
-    const jsonText = page.split('<script type="application/ld+json">', 2)[1]?.split('</script>',1)[0] || '';
-    assert.ok(jsonText,'JSON-LD encontrado: '+slug);
-    const data = JSON.parse(jsonText);
-    assert.equal(data['@graph'][0]['@type'], 'Service');
-    assert.equal(data['@graph'][1]['@type'], 'BreadcrumbList');
-    assert.ok(!page.includes('noindex'));
-  }
-  assert.ok(!html.includes('id="especialidades"'),'Seção de especialidades removida da página inicial');
-  assert.ok(!html.includes('seo-specialties'),'Sem bloco extra de especialidades');
-  const footer = html.split('<footer class="site-footer">',2)[1]?.split('</footer>',1)[0] || '';
-  assert.ok(footer.includes('class="footer-service-links"'));
-  for (const slug of ['moveis-planejados','marcenaria-sob-medida','cozinhas-planejadas']) {
-    assert.ok(footer.includes('href="'+slug+'/"'),'Link discreto no rodapé para '+slug);
-  }
+  assert.ok(!html.includes('id="especialidades"'));
+  assert.ok(!html.includes('footer-service-links'));
+  assert.ok(!html.includes('seo-specialties'));
+  assert.ok(!read('theme-monochrome.css').includes('footer-service-links'));
   assert.ok(html.includes('"addressLocality": "Morrinhos"'));
-  const urls=sitemap.split('<loc>').slice(1).map(v=>v.split('</loc>',1)[0]);
-  assert.equal(new Set(urls).size, 4);
-  assert.ok(!urls.some(url=>url.includes('netlify.app')||url.includes('/cliente/')||url.includes('/admin')));
-});
-
-test('build exporta as páginas de serviços, CSS e sitemap completo', () => {
-  execFileSync(process.execPath,['scripts/build.mjs']);
-  for (const slug of ['moveis-planejados','marcenaria-sob-medida','cozinhas-planejadas']){
-    assert.ok(existsSync('dist/'+slug+'/index.html'));
+  execFileSync(process.execPath, ['scripts/build.mjs']);
+  for (const slug of ['moveis-planejados','marcenaria-sob-medida','cozinhas-planejadas']) {
+    assert.ok(!html.includes('href="'+slug+'/"'));
+    assert.ok(!sitemap.includes('/'+slug+'/'));
+    assert.ok(!existsSync(slug+'/index.html'));
+    assert.ok(!existsSync('dist/'+slug+'/index.html'));
   }
-  assert.ok(existsSync('dist/servicos.css'));
-  assert.equal((read('dist/sitemap.xml').match(/<loc>/g)||[]).length,4);
+  assert.ok(!existsSync('servicos.css'));
+  assert.ok(!existsSync('dist/servicos.css'));
 });

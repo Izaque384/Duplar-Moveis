@@ -1778,26 +1778,3 @@ section[id] { scroll-margin-top: 0; }
   .hero-stock-note { margin-top: .45rem; }
   .cine-section .cine-scene h3 { font-size: clamp(2.45rem, 9vw, 3.3rem); }
 }
-
-/* Links de serviço discretos no rodapé, sem seção extra na landing. */
-.site-footer .footer-service-links {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: .35rem 1.25rem;
-  margin: 0 0 .6rem;
-  font-size: .7rem;
-  line-height: 1.6;
-}
-.site-footer .footer-service-links a {
-  color: var(--text-muted);
-  text-decoration: none;
-}
-.site-footer .footer-service-links a:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-.site-footer .footer-service-links a:focus-visible {
-  outline: 1px solid currentColor;
-  outline-offset: 3px;
-}
