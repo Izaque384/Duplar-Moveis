@@ -78,9 +78,9 @@ test('páginas de serviços publicadas com conteúdo exclusivo e ligações inte
     assert.ok(page.includes('href="../"'));
     assert.ok(page.includes('name="description"'));
     assert.ok(page.includes('type="application/ld+json"'));
-    const json = page.match(/<script type="application\\/ld\\+json">([\\s\\S]*?)<\\/script>/);
-    assert.ok(json,'JSON-LD encontrado: '+slug);
-    const data = JSON.parse(json[1]);
+    const jsonText = page.split('<script type="application/ld+json">', 2)[1]?.split('</script>',1)[0] || '';
+    assert.ok(jsonText,'JSON-LD encontrado: '+slug);
+    const data = JSON.parse(jsonText);
     assert.equal(data['@graph'][0]['@type'], 'Service');
     assert.equal(data['@graph'][1]['@type'], 'BreadcrumbList');
     assert.ok(!page.includes('noindex'));
@@ -88,7 +88,7 @@ test('páginas de serviços publicadas com conteúdo exclusivo e ligações inte
   assert.ok(html.includes('id="especialidades"'));
   assert.ok(html.includes('marcenaria sob medida em <em>Morrinhos, Ceará.</em>'));
   assert.ok(html.includes('"addressLocality": "Morrinhos"'));
-  const urls=[...sitemap.matchAll(/<loc>(.*?)<\\/loc>/g)].map(m=>m[1]);
+  const urls=sitemap.split('<loc>').slice(1).map(v=>v.split('</loc>',1)[0]);
   assert.equal(new Set(urls).size, 4);
   assert.ok(!urls.some(url=>url.includes('netlify.app')||url.includes('/cliente/')||url.includes('/admin')));
 });
