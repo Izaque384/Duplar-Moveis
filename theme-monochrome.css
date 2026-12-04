@@ -1778,3 +1778,21 @@ section[id] { scroll-margin-top: 0; }
   .hero-stock-note { margin-top: .45rem; }
   .cine-section .cine-scene h3 { font-size: clamp(2.45rem, 9vw, 3.3rem); }
 }
+
+/* Especialidades para visitantes e buscadores — tipografia editorial da Duplar */
+.seo-specialties{background:#18191b;border-top:1px solid rgba(244,242,238,.15);border-bottom:1px solid rgba(244,242,238,.15)}
+.seo-specialties-inner{padding-top:clamp(3.5rem,6vw,6.5rem);padding-bottom:clamp(3.5rem,6vw,6.5rem);display:grid;grid-template-columns:.95fr 1.05fr;gap:clamp(2rem,5vw,6rem);align-items:start}
+.seo-specialties-head{max-width:620px}
+.seo-specialties-head .eyebrow{letter-spacing:.18em;font-size:.65rem;margin-bottom:1.6rem;color:#bcbaba}
+.seo-specialties-head h2{font-family:var(--font-title,'Fraunces',Georgia,serif);font-size:clamp(2.1rem,3.4vw,3.85rem);font-weight:400;line-height:1.13;letter-spacing:-.03em;color:#f4f2ee;max-width:17ch;margin:0 0 1.5rem}
+.seo-specialties-head h2 em{font-weight:300}
+.seo-specialties-head>p:last-child{max-width:53ch;font-size:clamp(.92rem,1.15vw,1.04rem);line-height:1.86;color:#c0c0c0;margin:0}
+.seo-specialties-links{display:flex;flex-direction:column}
+.seo-specialties-links a{position:relative;display:flex;flex-direction:column;gap:.55rem;padding:1.35rem 2.3rem 1.4rem 0;color:#f4f2ee;text-decoration:none;border-bottom:1px solid rgba(244,242,238,.26)}
+.seo-specialties-links a:first-child{border-top:1px solid rgba(244,242,238,.26)}
+.seo-specialties-links strong{font-family:var(--font-title,'Fraunces',Georgia,serif);font-size:clamp(1.45rem,2.25vw,2.25rem);font-weight:400;line-height:1.2}
+.seo-specialties-links a>span:nth-child(2){font-size:.82rem;line-height:1.6;color:#b6b5b5}
+.seo-specialty-arrow{position:absolute;right:0;top:1.6rem;font-size:1.2rem}
+.seo-specialties-links a:hover strong{text-decoration:underline;text-underline-offset:5px}
+.seo-specialties-links a:focus-visible{outline:2px solid #f4f2ee;outline-offset:5px}
+@media(max-width:760px){.seo-specialties-inner{grid-template-columns:minmax(0,1fr);gap:2rem}.seo-specialties-head h2{max-width:20ch}.seo-specialties-links strong{font-size:clamp(1.5rem,5.3vw,2rem)}}
