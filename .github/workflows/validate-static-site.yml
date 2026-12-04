@@ -122,7 +122,7 @@ jobs:
           assert '<body data-whatsapp-number="558881734015">' in html, 'Provided WhatsApp number missing'
           assert 'https://wa.me/558881734015' in html, 'Footer WhatsApp link missing'
           assert 'https://www.instagram.com/duplar_moveis/' in html, 'Official Instagram link missing'
-          assert html.count('https://maps.app.goo.gl/RKPxFfgDnBxY4xmz5') == 1, 'Google Maps must appear only in footer'
+          assert html.count('https://maps.app.goo.gl/RKPxFfgDnBxY4xmz5') == 2, 'Google Maps must be in footer and LocalBusiness metadata only'
           assert 'Como chegar à Duplar' not in html and 'atendimento-localizacao' not in html, 'Old directions link still appears under WhatsApp'
           assert html.count('class="footer-icon-link"') == 4, 'Footer must contain four icon-and-label links'
           assert html.count('class="footer-link-label"') == 4, 'Every footer icon must have a visible label'
