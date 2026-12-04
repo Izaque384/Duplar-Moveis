@@ -17,7 +17,7 @@ test('página institucional declara um único domínio canônico e metadados soc
   assert.ok(html.includes('https://duplarmoveis.com.br/assets/video/hero-duplar-poster-v2.jpg'));
   assert.ok(!html.includes('https://duplarmoveis.netlify.app/assets/'));
   assert.ok(html.includes('name="twitter:card" content="summary_large_image"'));
-  assert.ok(html.includes('Móveis Planejados e Sob Medida no Ceará'));
+  assert.ok(html.includes('Marcenaria e Móveis Planejados no Ceará'));
   assert.ok(existsSync('assets/video/hero-duplar-poster-v2.jpg'));
 });
 
