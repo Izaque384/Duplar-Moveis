@@ -50,7 +50,7 @@ if (navToggle && nav) {
     ambientes: { selector: '#ambientes .section-heading-row', mode: 'portfolio' },
     depoimentos: { selector: '#depoimentos .depoimento-grid', mode: 'center' },
     diferenciais: { selector: '#diferenciais', mode: 'full' },
-    contato: { selector: '#contato .atendimento-grid', mode: 'center' },
+    contato: { selector: '#contato .atendimento-container', mode: 'center' },
     galeria: { selector: '#ambientes .ambientes-grid', mode: 'start' }
   };
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -77,7 +77,11 @@ if (navToggle && nav) {
     } else if (rule.mode === 'portfolio') {
       // Centraliza visualmente a introdução junto ao início da galeria:
       // não pula o título nem deixa uma grande área vazia acima dele.
-      visibleTop = headerHeight + Math.max(16, Math.min(112, (available - bounds.height) * .17));
+      // No celular, mantém a borda inicial do portfólio alinhada ao cabeçalho,
+      // mesmo após a redução editorial dos títulos e espaçamentos.
+      visibleTop = headerHeight + (window.innerWidth <= 600
+        ? 22
+        : Math.max(16, Math.min(112, (available - bounds.height) * .17)));
     }
 
     const maxScroll = Math.max(0, document.documentElement.scrollHeight - viewport);
@@ -122,10 +126,12 @@ if (navToggle && nav) {
 })();
 
 // ============================================
+// Atendimento: o botão de cliente é um link nativo para cliente/.
+// ============================================
 // Revelação ao rolar
 // ============================================
 const revealTargets = document.querySelectorAll(
-  '.depoimento-intro, .depoimento-card, .ambiente-card, .atendimento-apresentacao, .atendimento-painel'
+  '.depoimento-intro, .depoimento-card, .ambiente-card, .atendimento-container'
 );
 const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 if ('IntersectionObserver' in window && !prefersReducedMotion) {
@@ -347,7 +353,8 @@ if ('IntersectionObserver' in window && !prefersReducedMotion) {
 })();
 
 // ============================================
-// Lightbox da galeria de ambientes
+// Portfólio: slides sutis por ambiente e lightbox das 20 fotografias.
+// Sem carrossel automático para usuários com movimento reduzido.
 // ============================================
 const lightbox = document.getElementById('lightbox');
 const lbImg = document.getElementById('lbImg');
@@ -356,24 +363,96 @@ const lbLegenda = document.getElementById('lbLegenda');
 const lbFechar = document.getElementById('lbFechar');
 const lbPrev = document.getElementById('lbPrev');
 const lbNext = document.getElementById('lbNext');
-const cards = Array.from(document.querySelectorAll('.ambiente-card'));
+const cards = Array.from(document.querySelectorAll('.portfolio-tile'));
 
 if (lightbox && cards.length) {
+  const galleryEntries = cards.flatMap(card => [...card.querySelectorAll('.portfolio-frame')]);
+  const prefersReducedGalleryMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   let atual = 0;
   let ultimoFoco = null;
+  let fecharTimer = null;
+  let isGalleryOpen = false;
 
-  const mostrar = (i) => {
-    atual = (i + cards.length) % cards.length;
-    const card = cards[atual];
-    const legenda = card.dataset.legenda || '';
-    lbSource.srcset = card.dataset.webp || '';
-    lbImg.src = card.dataset.full;
-    lbImg.alt = card.querySelector('img')?.alt || legenda;
+  const states = cards.map((card, index) => ({
+    card,
+    slides: [...card.querySelectorAll('.portfolio-frame')],
+    current: 0,
+    visible: false,
+    delay: 4700 + index * 300,
+    timeout: null
+  }));
+
+  // Cada imagem define a altura do seu próprio bloco, mesmo no carregamento lazy.
+  const syncAspect = (state, frame) => {
+    const img = frame?.querySelector('img');
+    if (!img) return;
+    const width = img.naturalWidth || Number(img.getAttribute('width'));
+    const height = img.naturalHeight || Number(img.getAttribute('height'));
+    if (width > 0 && height > 0) state.card.style.aspectRatio = `${width} / ${height}`;
+  };
+  states.forEach(state => syncAspect(state, state.slides[state.current]));
+
+  const canRotate = state => state.slides.length > 1 &&
+    state.visible && !document.hidden && !prefersReducedGalleryMotion.matches &&
+    !isGalleryOpen && !state.card.matches(':hover') &&
+    !state.card.contains(document.activeElement);
+
+  const refresh = state => {
+    window.clearTimeout(state.timeout);
+    state.timeout = null;
+    if (!canRotate(state)) return;
+    state.timeout = window.setTimeout(() => {
+      if (!canRotate(state)) { refresh(state); return; }
+      const next = (state.current + 1) % state.slides.length;
+      syncAspect(state, state.slides[next]);
+      state.slides[state.current].classList.remove('is-active');
+      state.slides[next].classList.add('is-active');
+      state.current = next;
+      refresh(state);
+    }, state.delay);
+  };
+  const refreshAll = () => states.forEach(refresh);
+
+  states.forEach(state => {
+    state.card.addEventListener('mouseenter', () => refresh(state));
+    state.card.addEventListener('mouseleave', () => refresh(state));
+    state.card.addEventListener('focusin', () => refresh(state));
+    state.card.addEventListener('focusout', () => refresh(state));
+  });
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        const state = states.find(value => value.card === entry.target);
+        if (!state) return;
+        state.visible = entry.isIntersecting;
+        refresh(state);
+      });
+    }, { threshold: .12 });
+    cards.forEach(card => observer.observe(card));
+  } else {
+    states.forEach(state => { state.visible = true; refresh(state); });
+  }
+  document.addEventListener('visibilitychange', refreshAll);
+  if (prefersReducedGalleryMotion.addEventListener) {
+    prefersReducedGalleryMotion.addEventListener('change', refreshAll);
+  }
+
+  const mostrar = i => {
+    atual = (i + galleryEntries.length) % galleryEntries.length;
+    const frame = galleryEntries[atual];
+    const legenda = frame.dataset.legenda || '';
+    const img = frame.querySelector('img');
+    lbSource.srcset = frame.dataset.webp || '';
+    lbImg.src = frame.dataset.full || img?.src || '';
+    lbImg.alt = img?.alt || legenda;
     lbLegenda.textContent = legenda;
   };
 
-  const abrir = (i) => {
+  const abrir = i => {
+    window.clearTimeout(fecharTimer);
     ultimoFoco = document.activeElement;
+    isGalleryOpen = true;
+    refreshAll();
     mostrar(i);
     lightbox.hidden = false;
     document.body.classList.add('no-scroll');
@@ -384,57 +463,60 @@ if (lightbox && cards.length) {
   const fechar = () => {
     lightbox.classList.remove('aberto');
     document.body.classList.remove('no-scroll');
-    setTimeout(() => {
+    fecharTimer = window.setTimeout(() => {
       lightbox.hidden = true;
       lbImg.src = '';
       lbSource.srcset = '';
+      isGalleryOpen = false;
+      refreshAll();
     }, 300);
     if (ultimoFoco) ultimoFoco.focus();
   };
 
-  cards.forEach((card, i) => card.addEventListener('click', () => abrir(i)));
+  states.forEach(state => {
+    state.card.addEventListener('click', () => {
+      const frame = state.slides[state.current];
+      abrir(galleryEntries.indexOf(frame));
+    });
+  });
 
   lbFechar.addEventListener('click', fechar);
   lbPrev.addEventListener('click', () => mostrar(atual - 1));
   lbNext.addEventListener('click', () => mostrar(atual + 1));
-
-  // clique no fundo fecha
-  lightbox.addEventListener('click', (e) => {
-    if (e.target === lightbox) fechar();
+  lightbox.addEventListener('click', event => {
+    if (event.target === lightbox) fechar();
   });
 
-  // teclado
-  document.addEventListener('keydown', (e) => {
+  document.addEventListener('keydown', event => {
     if (lightbox.hidden) return;
-    if (e.key === 'Escape') { fechar(); return; }
-    if (e.key === 'ArrowLeft') mostrar(atual - 1);
-    if (e.key === 'ArrowRight') mostrar(atual + 1);
-    if (e.key === 'Tab') {
+    if (event.key === 'Escape') { fechar(); return; }
+    if (event.key === 'ArrowLeft') { mostrar(atual - 1); return; }
+    if (event.key === 'ArrowRight') { mostrar(atual + 1); return; }
+    if (event.key === 'Tab') {
       const focusables = [lbFechar, lbPrev, lbNext].filter(Boolean);
       const first = focusables[0];
       const last = focusables[focusables.length - 1];
-      if (e.shiftKey && document.activeElement === first) {
-        e.preventDefault();
-        last.focus();
-      } else if (!e.shiftKey && document.activeElement === last) {
-        e.preventDefault();
-        first.focus();
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault(); last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault(); first.focus();
       }
     }
   });
 
-  // arrastar no celular
   let toqueX = null;
-  lightbox.addEventListener('touchstart', (e) => { toqueX = e.changedTouches[0].clientX; }, { passive: true });
-  lightbox.addEventListener('touchend', (e) => {
+  lightbox.addEventListener('touchstart', event => {
+    toqueX = event.changedTouches[0].clientX;
+  }, { passive: true });
+  lightbox.addEventListener('touchend', event => {
     if (toqueX === null) return;
-    const delta = e.changedTouches[0].clientX - toqueX;
+    const delta = event.changedTouches[0].clientX - toqueX;
     if (Math.abs(delta) > 50) mostrar(delta > 0 ? atual - 1 : atual + 1);
     toqueX = null;
   }, { passive: true });
 }
 
-
+// ============================================
 // ============================================
 // Conversão: WhatsApp oficial configurável
 // Preencher data-whatsapp-number no <body> com 55 + DDD + numero.

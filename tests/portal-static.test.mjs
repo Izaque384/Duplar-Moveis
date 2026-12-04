@@ -341,3 +341,108 @@ test('todos os formulários assíncronos guardam a referência antes de await',(
  assert.ok(admin.includes('form.reset()'));
  assert.ok(admin.includes('buttonBusy(form,false)'));
 });
+
+test('portfólio mantém grade editorial e remove fotografias de baixa qualidade',()=>{
+  const html=readFileSync('index.html','utf8');
+  const script=readFileSync('script.js','utf8');
+  const base=readFileSync('styles.css','utf8');
+  const theme=readFileSync('theme-monochrome.css','utf8');
+  const section=html.slice(html.indexOf('<div class="ambientes-grid" id="galeria">'),html.indexOf('<div class="gallery-cta-center">'));
+  assert.equal((section.match(/<button class="ambiente-card portfolio-tile/g)||[]).length,6,'Seis blocos fotográficos equilibrados');
+  assert.equal((section.match(/class="portfolio-frame/g)||[]).length,14,'Quatro fotos originais e dez novas');
+  assert.equal((section.match(/class="portfolio-frame is-active"/g)||[]).length,6,'Cada bloco começa com foto visível');
+  assert.equal((section.match(/data-full=/g)||[]).length,14,'Todas podem ser ampliadas');
+  assert.equal((section.match(/data-legenda=/g)||[]).length,14,'Legendas apenas no lightbox');
+  assert.equal((section.match(/data-portfolio-tile=/g)||[]).length,6);
+  const filenames=["cozinha-fendi","area-gourmet-tijolinho","cozinha-pendentes-ripado","escritorio-painel-led","sala-painel-iluminado","quarto-cabeceira-ripada","quarto-penteadeira","cozinha-nichos-led","quarto-infantil-ripado","cozinha-bancada-iluminada"];
+  for(const name of filenames){
+    const path='assets/img/portfolio-duplar/'+name+'.webp';
+    assert.ok(existsSync(path),'Foto recortada incluída: '+path);
+    assert.ok(section.includes(path),'Foto recortada vinculada à galeria: '+path);
+    assert.ok(readFileSync(path).length>5000,'Imagem válida: '+path);
+  }
+  for(const removed of ['home-office-amadeirado','banheiro-marmorizado','recepcao-comercial','ambiente-integrado-claro']){
+    const path='assets/img/portfolio-duplar/'+removed+'.webp';
+    assert.ok(!existsSync(path),'Arquivo sem qualidade removido: '+path);
+    assert.ok(!section.includes(path),'Galeria não pode apontar para foto removida: '+path);
+  }
+  assert.ok(section.includes('data-portfolio-tile="bancadas"'),'Bancada remanescente identificada corretamente');
+  const pendentes = section.split('<img src="assets/img/portfolio-duplar/cozinha-pendentes-ripado.webp"', 2)[1]?.split('>',1)[0] || '';
+  assert.match(pendentes, /width="720" height="901"/, 'Foto da cozinha sem faixa do Instagram, com proporção atualizada');
+
+  assert.ok(!section.includes('cozinha-planejada-full.jpg'),'Foto horizontal retirada do portfólio');
+  assert.ok(!section.includes('cozinha-planejada-full.webp'),'Versão WebP horizontal também retirada');
+  const cozinhas=section.split('data-portfolio-tile="cozinhas"')[1]?.split('</button>')[0] || '';
+  assert.equal((cozinhas.match(/class="portfolio-frame/g)||[]).length,4,'Quatro fotos verticais no slide de cozinhas');
+  assert.ok(section.includes('class="portfolio-columns"'),'Colunas editoriais independentes');
+  assert.equal((section.match(/class="portfolio-column"/g)||[]).length,3,'Três colunas no desktop');
+  assert.equal((section.match(/style="aspect-ratio: [0-9]+ [/] [0-9]+;"/g)||[]).length,6,'Proporções originais declaradas nos blocos');
+  assert.ok(theme.includes('object-fit: contain;'),'As fotos são mostradas inteiras');
+  assert.ok(theme.includes('transition: aspect-ratio'),'Altura acompanha slides suavemente');
+  assert.ok(script.includes('const syncAspect = (state, frame) =>'),'Proporção dinâmica por slide');
+  assert.ok(script.includes('syncAspect(state, state.slides[next])'),'Troca ajusta a proporção');
+  assert.ok(!section.includes('projeto-06-full.jpg'),'Foto do escritório branco retirada da galeria');
+  assert.ok(!section.includes('data-portfolio-tile="detalhes"'),'Bloco isolado removido');
+  assert.ok(script.includes('delay: 4700 + index * 300,'),'Slides alternam mais rápido e continuam desencontrados');
+  for(const overlay of ['ambiente-legenda','ambiente-nome','ambiente-ver','card-index']){
+    assert.ok(!section.includes(overlay),'Nenhum texto sobre a foto: '+overlay);
+  }
+  assert.ok(!base.includes('.ambiente-card::after'),'Sem degradê base');
+  assert.ok(!theme.includes('.ambiente-card::after'),'Sem degradê tema');
+  assert.ok(theme.includes('grid-template-columns: minmax(0, 1.08fr) minmax(0, .94fr) minmax(0, 1fr);'),'Grade assimétrica no desktop');
+  assert.ok(theme.includes('grid-template-columns: repeat(2, minmax(0, 1fr));'),'Layout tablet em duas colunas');
+  assert.ok(theme.includes('grid-template-columns: minmax(0, 1fr);'),'Layout celular em uma coluna');
+
+  assert.ok(theme.includes('MOBILE EDITORIAL'),'Ajustes mobile editoriais presentes');
+  assert.ok(script.includes('window.innerWidth <= 600'),'Navegação enquadra a seção de projetos sem faixa vazia no celular');
+  assert.ok(theme.includes('grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr);'),'Duas colunas de fotos preservadas no celular');
+  assert.ok(theme.includes('@media (max-width: 359px)'),'Fallback para celulares muito estreitos');
+  assert.ok(theme.includes('.site-header .logo-texto'),'Logotipo completo preservado');
+  assert.ok(theme.includes('grid-template-columns: repeat(2, minmax(0, 1fr));'),'Botões principais em dupla');
+  assert.ok(theme.includes('.cine-top { flex-direction: row'),'Assinatura do filme preservada lado a lado');
+  assert.ok(theme.includes('.atendimento .atendimento-acao'),'Ações de contato preservadas');
+
+  assert.ok(theme.includes('.portfolio-frame.is-active'),'Slides com transição');
+  assert.ok(script.includes('prefers-reduced-motion: reduce'),'Acessibilidade do movimento');
+  assert.ok(script.includes('state.visible && !document.hidden'),'Slides pausam fora da tela');
+  assert.ok(script.includes('galleryEntries.indexOf(frame)'),'Lightbox abre a foto visível');
+  const cta=html.split('<div class="gallery-cta-center">',2)[1]?.split('</div>',1)[0] || '';
+  assert.ok(cta.includes('<h3>Imagine o que podemos criar para o seu ambiente.</h3>'),'Título central mantido');
+  assert.ok(cta.includes('href="#contato"'),'Link continua levando ao atendimento');
+  assert.ok(cta.includes('Comece por uma conversa'),'Texto do link mantido');
+  assert.ok(!cta.includes('Seu espaço, seu projeto'),'Sem sobretítulo');
+  assert.ok(!html.includes('gallery-cta-card'),'Card antigo removido do HTML');
+  assert.ok(!base.includes('.gallery-cta-card')&&!theme.includes('.gallery-cta-card'),'Estilos antigos do card removidos');
+  assert.ok(theme.includes('.ambientes .gallery-cta-center'),'CTA editorial simples');
+  assert.ok(theme.includes('align-items: center;')&&theme.includes('text-align: center;'),'Conteúdo centralizado');
+  assert.ok(theme.includes('background: transparent;')&&theme.includes('box-shadow: none;'),'Sem preenchimento ou sombra');
+
+});
+
+
+test('seção 04 liga diretamente à área do cliente sem etapa intermediária',()=>{
+  const html=readFileSync('index.html','utf8');
+  const script=readFileSync('script.js','utf8');
+  const css=readFileSync('theme-monochrome.css','utf8');
+  const section=html.split('<!-- ATENDIMENTO / CONVERSÃO FINAL -->',2)[1]?.split('</section>',1)[0] || '';
+  assert.equal((section.match(/role="region"/g)||[]).length,1,'Uma única experiência de atendimento');
+  assert.equal((section.match(/href="cliente[/]"/g)||[]).length,1,'Um único acesso direto ao portal');
+  assert.match(section,/href="cliente[/]" class="btn btn-primary atendimento-botao atendimento-cliente-switch"/);
+  assert.ok(existsSync('cliente/index.html'),'O destino do botão existe');
+  assert.ok(!section.includes('id="atendimento-cenario-cliente"'),'Tela intermediária removida');
+  assert.ok(!section.includes('04 / ÁREA DO CLIENTE'),'Sem apresentação intermediária');
+  assert.ok(!section.includes('SEU ESPAÇO NA DUPLAR'),'Sem card informativo intermediário');
+  assert.ok(!section.includes('Acessar área do cliente'),'Sem segundo clique');
+  assert.ok(!section.includes('data-atendimento-switch'),'O link não é interceptado por alternância');
+  assert.ok(!script.includes('data-atendimento-switch'),'Sem preventDefault do botão cliente');
+  assert.ok(!css.includes('.atendimento-cenario-cliente'),'Estilos da tela removida limpos');
+  assert.ok(section.includes('04 / ATENDIMENTO'),'Atendimento permanece intacto');
+  assert.equal((section.match(/id="whatsBtn"/g)||[]).length,1,'WhatsApp preservado');
+  assert.ok(section.includes('class="btn btn-ghost contact-channel is-pending atendimento-botao atendimento-whatsapp"'),'WhatsApp com contorno');
+  assert.ok(css.includes('.atendimento .atendimento-acao .atendimento-cliente-switch {'),'Botão cliente branco');
+  assert.ok(css.includes('.atendimento .atendimento-acao #whatsBtn {'),'Botão WhatsApp transparente');
+  assert.ok(section.includes('class="atendimento-ilustracao"'),'Marca d’água preservada');
+  assert.ok(script.includes("contato: { selector: '#contato .atendimento-container', mode: 'center' }"),'Navegação para atendimento preservada');
+  assert.ok(css.includes('padding-top: clamp(3.5rem, 6vw, 6rem);'),'Altura compacta preservada');
+});
+
