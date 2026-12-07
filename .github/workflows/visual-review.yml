@@ -162,6 +162,16 @@ jobs:
                 || viewportCheck.contentTop<viewportCheck.headerBottom-3)
                 throw Error(cfg.name+' hero must fit one full screen with visible content: '+JSON.stringify(viewportCheck));
               console.log('PASS single-screen hero '+cfg.name+' '+JSON.stringify(viewportCheck));
+              const heroClient=page.locator('.hero .hero-actions .btn-ghost');
+              if(await heroClient.getAttribute('href')!=='cliente/' || !(await heroClient.textContent()).trim().startsWith('Já sou cliente'))
+                throw Error(cfg.name+' hero customer CTA must link directly to the client portal');
+              await heroClient.click();
+              await page.waitForURL(url=>url.pathname.startsWith('/cliente/'));
+              await page.locator('#phoneForm').waitFor({state:'visible'});
+              await page.goBack({waitUntil:'domcontentloaded'});
+              await page.locator('.hero .hero-actions .btn-ghost').waitFor({state:'visible'});
+              console.log('PASS direct hero customer portal '+cfg.name);
+
 
               // A versão de celular preserva logo completo e duas ações,
               // e usa a mesma composição de imagens em colunas compactas.

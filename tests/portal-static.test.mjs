@@ -446,3 +446,13 @@ test('seção 04 liga diretamente à área do cliente sem etapa intermediária',
   assert.ok(css.includes('padding-top: clamp(3.5rem, 6vw, 6rem);'),'Altura compacta preservada');
 });
 
+
+
+test('botão secundário do hero abre diretamente a área do cliente',()=>{
+  const html=readFileSync('index.html','utf8');
+  const hero=html.split('<section class="hero" id="topo">',2)[1]?.split('</section>',1)[0] || '';
+  assert.ok(hero.includes('<a href="cliente/" class="btn btn-ghost">Já sou cliente <span aria-hidden="true">↗</span></a>'));
+  assert.ok(hero.includes('Solicitar um orçamento'));
+  assert.ok(!hero.includes('Conhecer os projetos'));
+  assert.ok(existsSync('cliente/index.html'));
+});
