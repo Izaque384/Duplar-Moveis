@@ -52,8 +52,8 @@ test('hero não carrega fotografias antigas durante inicialização',()=>{
  const css=readFileSync('theme-monochrome.css','utf8');
  assert.ok(html.includes('class="hero-poster" src="assets/video/hero-duplar-poster-v2.jpg"'));
  assert.ok(html.includes('poster="assets/video/hero-duplar-poster-v2.jpg"'));
- assert.ok(html.includes('data-src-desktop="assets/video/hero-duplar-wide-v2.mp4"'));
- assert.ok(html.includes('data-src-mobile="assets/video/hero-duplar-mobile-v2.mp4"'));
+ assert.ok(html.includes('data-src-desktop="assets/video/hero-duplar-wide-v3.mp4"'));
+ assert.ok(html.includes('data-src-mobile="assets/video/hero-duplar-mobile-v3.mp4"'));
  for(const name of ['assets/img/hero.jpg','assets/img/hero.webp','assets/img/hero-cozinha-ajustada.avif']){
    assert.equal(html.includes(name),false);
    assert.equal(existsSync('dist/'+name),false);
