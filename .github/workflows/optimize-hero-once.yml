@@ -16,8 +16,7 @@ jobs:
           ref: develop
       - name: Install FFmpeg
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq ffmpeg
+          command -v ffmpeg >/dev/null && command -v ffprobe >/dev/null || { sudo apt-get update -qq; sudo apt-get install -y -qq ffmpeg; }
       - name: Encode and verify same footage
         run: |
           python3 - <<'PY'
@@ -51,7 +50,7 @@ jobs:
               assert data.index(b'moov')<data.index(b'mdat'),'Fast start missing'
               assert abs(v['width']/v['height']-stream['width']/stream['height'])<.02,'Aspect ratio changed'
               print('RESULT',kind,dst.stat().st_size,v['width'],v['height'],v['avg_frame_rate'],dur,'H264 yuv420p faststart',flush=True)
-          for name in ['index.html','tests/portal-static.test.mjs','.github/workflows/visual-review.yml']:
+          for name in ['index.html','tests/portal-static.test.mjs']:
               path=pathlib.Path(name)
               s=path.read_text()
               for kind in ['wide','mobile']:
@@ -65,7 +64,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets/video/hero-duplar-wide-v3.mp4 assets/video/hero-duplar-mobile-v3.mp4 index.html tests/portal-static.test.mjs .github/workflows/visual-review.yml
+          git add assets/video/hero-duplar-wide-v3.mp4 assets/video/hero-duplar-mobile-v3.mp4 index.html tests/portal-static.test.mjs
           git diff --cached --check
           git commit -m "perf(hero): encode current footage as lightweight H264 fast-start video"
           git push origin HEAD:develop
