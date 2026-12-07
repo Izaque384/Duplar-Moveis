@@ -486,6 +486,16 @@ jobs:
               if(info.duration<13 || info.duration>15) throw Error(cfg.name+' unexpected duration '+info.duration);
               await page.screenshot({path:'review/hero-video-'+cfg.name+'.png',animations:'disabled'});
               console.log('PASS '+cfg.name+' autoplay '+JSON.stringify(info));
+              await page.locator('#ambientes').scrollIntoViewIfNeeded();
+              await page.waitForFunction(()=>document.getElementById('heroVideo').paused,null,{timeout:5000});
+              const pausedTime=await page.locator('#heroVideo').evaluate(v=>v.currentTime);
+              await page.waitForTimeout(350);
+              const stableTime=await page.locator('#heroVideo').evaluate(v=>v.currentTime);
+              if(Math.abs(stableTime-pausedTime)>.15) throw Error(cfg.name+' hero advances while offscreen');
+              await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
+              await page.waitForFunction(()=>!document.getElementById('heroVideo').paused,null,{timeout:5000});
+              console.log('PASS '+cfg.name+' hero pauses offscreen and resumes');
+
               await page.close();
             }
             // Verify scene timing and responsive codec only when real media is available.

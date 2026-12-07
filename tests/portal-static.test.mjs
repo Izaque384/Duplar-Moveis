@@ -456,3 +456,16 @@ test('botão secundário do hero abre diretamente a área do cliente',()=>{
   assert.ok(!hero.includes('Conhecer os projetos'));
   assert.ok(existsSync('cliente/index.html'));
 });
+
+
+test('hero pausa fora da tela e preserva o fallback de movimento reduzido',()=>{
+  const js=readFileSync('script.js','utf8');
+  const hero=js.split('// Hero cinematografico — reprodução econômica',2)[1] || '';
+  assert.ok(hero.includes('intersectionRatio >= .12'));
+  assert.ok(hero.includes('!document.hidden'));
+  assert.ok(hero.includes('video.pause()'));
+  assert.ok(hero.includes("video.preload = 'metadata'"));
+  assert.ok(hero.includes("video.removeAttribute('src')"));
+  assert.ok(hero.includes('connection?.saveData'));
+  assert.ok(hero.includes('reduced.matches'));
+});
