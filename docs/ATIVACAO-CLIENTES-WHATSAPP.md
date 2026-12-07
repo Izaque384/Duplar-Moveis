@@ -1,5 +1,28 @@
 # Ativação do acesso de clientes — Duplar Móveis
 
+## Atualização — PAZI WhatsApp Lite (07/12/2026)
+
+O portal suporta dois provedores, selecionados explicitamente por `PORTAL_OTP_PROVIDER`: `meta` (padrão original) ou `pazi`. Não há troca automática de provedor em caso de erro. A geração, proteção criptográfica, verificação e validade de cinco minutos continuam no servidor da Duplar.
+
+### Configuração PAZI para homologação na develop
+
+Na Netlify, configure **somente no contexto da branch develop**, com escopo Functions:
+- `PORTAL_OTP_PROVIDER=pazi`
+- `PAZI_CONNECTION_API_KEY`: chave da **conexão WhatsApp Lite** (não a chave da empresa), como segredo.
+- `PORTAL_OTP_SECRET`: segredo aleatório de pelo menos 32 caracteres (preserve o existente, se já configurado para develop).
+- `DATABASE_URL`: banco Neon develop; confirme o isolamento antes de realizar testes.
+- `PORTAL_SUPPORT_WHATSAPP`: número de atendimento com DDI.
+
+Endpoint documentado pela PAZI: POST https://crm2.pazi.com.br/api/v1/uazapi/send-message, JSON com `to` e `text`, Authorization Bearer com chave da conexão, Idempotency-Key com UUID da solicitação. Sucesso exige HTTP 2xx e `success: true` com `message_id`. Aceitação não equivale a entrega. Falhas não geram reenvio automático ou fallback para Meta. A PAZI registra o texto no histórico; atendentes autorizados podem visualizar o OTP válido e, portanto, esse canal exige controle de acesso, auditoria e revisão das permissões do CRM.
+
+O painel /admin, Equipe e acesso → Acesso pelo WhatsApp, identifica o provedor e verifica as credenciais sem exibir seus valores. Não há necessidade de webhook de entrada. Desative o webhook de teste não utilizado, se ainda estiver ativo. Regenerate chaves expostas após verificar dependências; nunca as envie no chat ou em commits.
+
+**Homologação:** faça o teste com um número autorizado e cadastrado em develop, inclusive um número sem conversa anterior, expiração, uso único, limites e falhas. Não use documentos reais nem habilite produção antes dos testes. O WhatsApp Lite não suporta templates oficiais na conexão atual; a confiabilidade, entrega e custos efetivos não foram confirmados.
+
+---
+
+## Referência: configuração alternativa com Meta
+
 ## Situação em 25/11/2026
 
 O portal utiliza um código de seis dígitos enviado por **WhatsApp Cloud API oficial da Meta**. A versão em desenvolvimento já dispõe de tabelas no Neon para clientes, projetos, sessões, códigos temporários e controle de tentativas. Login por WhatsApp ainda **não foi confirmado em operação**: faltam as credenciais do provedor de mensagens. A tentativa de configurar variáveis pelo conector Netlify devolveu **403 (sem permissão de escrita)**. Nenhuma credencial da Meta foi inventada.

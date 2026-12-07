@@ -5,6 +5,7 @@ const pool = new Pool({ connectionString: process.env.DATABASE_URL, max: 5, conn
 const getDatabase = () => ({ pool });
 import { getStore } from '@netlify/blobs';
 import { handleAdminAuth } from '../../server/admin-auth.mjs';
+import { otpProviderStatus, sendClientOtp } from '../../server/client-otp-provider.mjs';
 
 const COOKIE = 'duplar_sid';
 const MAX_FILE_BYTES = 4 * 1024 * 1024;
@@ -33,21 +34,17 @@ function normalizePhone(input) {
 
 /* Diagnóstico sem valores sensíveis, visível somente ao responsável principal. */
 function clientAccessReadiness() {
-  const otpSecret = env('PORTAL_OTP_SECRET');
-  const accessToken = env('META_WHATSAPP_TOKEN');
-  const phoneNumberId = env('META_PHONE_NUMBER_ID');
-  const templateName = env('META_AUTH_TEMPLATE') || 'duplar_codigo_acesso';
-  const supportPhone = normalizePhone(env('PORTAL_SUPPORT_WHATSAPP'));
+  const providerStatus = otpProviderStatus(env);
   const checks = {
-    otpSecret: otpSecret.length >= 32,
-    metaToken: Boolean(accessToken.trim()),
-    phoneNumberId: /^[0-9]{5,25}$/.test(phoneNumberId),
-    supportPhone: Boolean(supportPhone)
+    otpSecret: env('PORTAL_OTP_SECRET').length >= 32,
+    ...providerStatus.checks,
+    supportPhone: Boolean(normalizePhone(env('PORTAL_SUPPORT_WHATSAPP')))
   };
   return {
+    provider: providerStatus.provider,
     checks,
-    templateName: /^[a-z0-9_]{1,512}$/.test(templateName) ? templateName : 'Nome inválido',
-    configurationComplete: checks.otpSecret && checks.metaToken && checks.phoneNumberId,
+    templateName: providerStatus.templateName,
+    configurationComplete: checks.otpSecret && providerStatus.providerReady,
     templateApprovalVerified: false,
     deliveryTested: false
   };
@@ -109,35 +106,8 @@ async function currentUser(db, req) {
   if(!admin && !clientId)return null;
   return { clientId, admin, adminId:admin?s.admin_id:null, name:admin?s.admin_name:s.client_name, email:admin?s.admin_email:null, role:admin?s.admin_role:null };
 }
-async function sendOtp(phone, code) {
-  const token = env('META_WHATSAPP_TOKEN');
-  const phoneId = env('META_PHONE_NUMBER_ID');
-  if (!token || !phoneId) throw new Error('meta-not-configured');
-  const version = env('META_GRAPH_VERSION') || 'v27.0';
-  if (!/^v[0-9]{1,2}\.[0-9]$/.test(version)) throw new Error('invalid-graph-version');
-  const payload = {
-    messaging_product: 'whatsapp',
-    to: phone,
-    type: 'template',
-    template: {
-      name: env('META_AUTH_TEMPLATE') || 'duplar_codigo_acesso',
-      language: { code: 'pt_BR' },
-      components: [
-        { type: 'body', parameters: [{ type: 'text', text: code }] },
-        { type: 'button', sub_type: 'url', index: '0', parameters: [{ type: 'text', text: code }] }
-      ]
-    }
-  };
-  const meta = await fetch('https://graph.facebook.com/' + version + '/' + encodeURIComponent(phoneId) + '/messages', {
-    method: 'POST',
-    headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload),
-    signal: AbortSignal.timeout(12000)
-  });
-  if (!meta.ok) throw new Error('meta-send-failed');
-}
 async function requestCode(db, req, context) {
-  if (env('PORTAL_OTP_SECRET').length < 32 || !env('META_WHATSAPP_TOKEN') || !env('META_PHONE_NUMBER_ID')) {
+  if (!clientAccessReadiness().configurationComplete) {
     return response({ error: 'servico_indisponivel' }, 503);
   }
   const data = await jsonBody(req);
@@ -164,7 +134,7 @@ async function requestCode(db, req, context) {
     [id, phone, codeHash(id, phone, code), ip]
   );
   try {
-    await sendOtp(phone, code);
+    await sendClientOtp({ env, phone, code, requestId: id });
   } catch (err) {
     await db.pool.query('DELETE FROM portal_otps WHERE id = $1', [id]);
     console.error('Duplar: falha no provedor de autenticação:', err?.message?.replace(/[^a-z-]/g, '') || 'unknown');

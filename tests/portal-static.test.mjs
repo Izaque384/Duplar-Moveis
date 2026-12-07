@@ -270,16 +270,23 @@ test('diagnóstico do acesso WhatsApp não expõe segredos e exige responsável 
  assert.ok(api.indexOf("if (!user.admin)")<api.indexOf(route));
  assert.ok(api.indexOf(route)<api.indexOf("if (method === 'GET' && route === 'admin/clients')"));
  const source=api.slice(api.indexOf('function clientAccessReadiness()'),api.indexOf('function sha(value)'));
- for(const key of ['PORTAL_OTP_SECRET','META_WHATSAPP_TOKEN','META_PHONE_NUMBER_ID','PORTAL_SUPPORT_WHATSAPP']){
+ for(const key of ['PORTAL_OTP_SECRET','PORTAL_SUPPORT_WHATSAPP']){
    assert.ok(source.includes(key));
  }
+ const provider=readFileSync('server/client-otp-provider.mjs','utf8');
+ for(const key of ['PORTAL_OTP_PROVIDER','META_WHATSAPP_TOKEN','META_PHONE_NUMBER_ID','PAZI_CONNECTION_API_KEY']) assert.ok(provider.includes(key));
+ assert.ok(source.includes('otpProviderStatus(env)'));
+ assert.ok(api.includes('await sendClientOtp({ env, phone, code, requestId: id })'));
+ assert.ok(api.includes('DELETE FROM portal_otps WHERE id = $1'));
+ assert.ok(!provider.includes('console.log'));
+ assert.ok(!provider.includes('console.error'));
  assert.ok(source.includes('templateApprovalVerified: false'));
  assert.ok(source.includes('deliveryTested: false'));
  assert.ok(source.includes('configurationComplete:'));
  assert.ok(!source.includes('accessToken: accessToken'));
  assert.ok(!source.includes('otpSecret: otpSecret,'));
  for(const id of ['otpPanel','otpSummary','otpSecretState','otpMetaTokenState','otpPhoneIdState',
-  'otpSupportState','otpTemplateState','refreshOtpStatus']){
+  'otpSupportState','otpTemplateState','refreshOtpStatus','otpProviderState','otpPaziKeyState','otpPaziRow']){
    assert.match(html,new RegExp('id="'+id+'"'));
  }
  assert.ok(html.includes('id="otpPanel" hidden'));
