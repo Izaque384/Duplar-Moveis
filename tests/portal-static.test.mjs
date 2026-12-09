@@ -349,18 +349,23 @@ test('todos os formulários assíncronos guardam a referência antes de await',(
  assert.ok(admin.includes('buttonBusy(form,false)'));
 });
 
-test('portfólio mantém grade editorial e remove fotografias de baixa qualidade',()=>{
+test('portfólio exibe as 14 fotografias em grade editorial fixa e compacta',()=>{
   const html=readFileSync('index.html','utf8');
   const script=readFileSync('script.js','utf8');
   const base=readFileSync('styles.css','utf8');
   const theme=readFileSync('theme-monochrome.css','utf8');
   const section=html.slice(html.indexOf('<div class="ambientes-grid" id="galeria">'),html.indexOf('<div class="gallery-cta-center">'));
-  assert.equal((section.match(/<button class="ambiente-card portfolio-tile/g)||[]).length,6,'Seis blocos fotográficos equilibrados');
+  assert.equal((section.match(/<button class="ambiente-card portfolio-tile/g)||[]).length,14,'Uma fotografia por botão');
   assert.equal((section.match(/class="portfolio-frame/g)||[]).length,14,'Quatro fotos originais e dez novas');
-  assert.equal((section.match(/class="portfolio-frame is-active"/g)||[]).length,6,'Cada bloco começa com foto visível');
+  assert.equal((section.match(/class="portfolio-frame is-active"/g)||[]).length,0,'Nenhum slide ativo ou oculto');
   assert.equal((section.match(/data-full=/g)||[]).length,14,'Todas podem ser ampliadas');
   assert.equal((section.match(/data-legenda=/g)||[]).length,14,'Legendas apenas no lightbox');
-  assert.equal((section.match(/data-portfolio-tile=/g)||[]).length,6);
+  assert.equal((section.match(/data-portfolio-tile=/g)||[]).length,0);
+  const photos=[...section.matchAll(/<button class="ambiente-card portfolio-tile"[^>]*>([\s\S]*?)<\/button>/g)];
+  assert.equal(photos.length,14);
+  assert.ok(photos.every(p=>(p[1].match(/<picture /g)||[]).length===1));
+  assert.equal(new Set([...section.matchAll(/data-full="([^"]+)"/g)].map(m=>m[1])).size,14);
+  assert.ok(!section.includes('aria-hidden="true"'),'Fotos não ocultas');
   const filenames=["cozinha-fendi","area-gourmet-tijolinho","cozinha-pendentes-ripado","escritorio-painel-led","sala-painel-iluminado","quarto-cabeceira-ripada","quarto-penteadeira","cozinha-nichos-led","quarto-infantil-ripado","cozinha-bancada-iluminada"];
   for(const name of filenames){
     const path='assets/img/portfolio-duplar/'+name+'.webp';
@@ -373,46 +378,40 @@ test('portfólio mantém grade editorial e remove fotografias de baixa qualidade
     assert.ok(!existsSync(path),'Arquivo sem qualidade removido: '+path);
     assert.ok(!section.includes(path),'Galeria não pode apontar para foto removida: '+path);
   }
-  assert.ok(section.includes('data-portfolio-tile="bancadas"'),'Bancada remanescente identificada corretamente');
+  assert.ok(section.includes('assets/img/cozinha-bancada-full.webp'),'Bancada remanescente preservada');
   const pendentes = section.split('<img src="assets/img/portfolio-duplar/cozinha-pendentes-ripado.webp"', 2)[1]?.split('>',1)[0] || '';
   assert.match(pendentes, /width="720" height="901"/, 'Foto da cozinha sem faixa do Instagram, com proporção atualizada');
 
   assert.ok(!section.includes('cozinha-planejada-full.jpg'),'Foto horizontal retirada do portfólio');
   assert.ok(!section.includes('cozinha-planejada-full.webp'),'Versão WebP horizontal também retirada');
-  const cozinhas=section.split('data-portfolio-tile="cozinhas"')[1]?.split('</button>')[0] || '';
-  assert.equal((cozinhas.match(/class="portfolio-frame/g)||[]).length,4,'Quatro fotos verticais no slide de cozinhas');
-  assert.ok(section.includes('class="portfolio-columns"'),'Colunas editoriais independentes');
-  assert.equal((section.match(/class="portfolio-column"/g)||[]).length,3,'Três colunas no desktop');
-  assert.equal((section.match(/style="aspect-ratio: [0-9]+ [/] [0-9]+;"/g)||[]).length,6,'Proporções originais declaradas nos blocos');
+  assert.ok(!section.includes('portfolio-column'),'Uma única grade sem grupos');
   assert.ok(theme.includes('object-fit: contain;'),'As fotos são mostradas inteiras');
-  assert.ok(theme.includes('transition: aspect-ratio'),'Altura acompanha slides suavemente');
-  assert.ok(script.includes('const syncAspect = (state, frame) =>'),'Proporção dinâmica por slide');
-  assert.ok(script.includes('syncAspect(state, state.slides[next])'),'Troca ajusta a proporção');
+  assert.ok(theme.includes('max-width: 1200px;'),'Grade compacta');
+  assert.ok(theme.includes('break-inside: avoid;'),'Fotos inteiras na composição masonry');
+  assert.ok(!script.includes('const syncAspect = (state, frame) =>'),'Sem alternância dinâmica');
   assert.ok(!section.includes('projeto-06-full.jpg'),'Foto do escritório branco retirada da galeria');
   assert.ok(!section.includes('data-portfolio-tile="detalhes"'),'Bloco isolado removido');
-  assert.ok(script.includes('delay: 4700 + index * 300,'),'Slides alternam mais rápido e continuam desencontrados');
+  assert.ok(!script.includes('delay: 4700 + index * 300,'),'Sem rotação automática');
   for(const overlay of ['ambiente-legenda','ambiente-nome','ambiente-ver','card-index']){
     assert.ok(!section.includes(overlay),'Nenhum texto sobre a foto: '+overlay);
   }
   assert.ok(!base.includes('.ambiente-card::after'),'Sem degradê base');
   assert.ok(!theme.includes('.ambiente-card::after'),'Sem degradê tema');
-  assert.ok(theme.includes('grid-template-columns: minmax(0, 1.08fr) minmax(0, .94fr) minmax(0, 1fr);'),'Grade assimétrica no desktop');
-  assert.ok(theme.includes('grid-template-columns: repeat(2, minmax(0, 1fr));'),'Layout tablet em duas colunas');
-  assert.ok(theme.includes('grid-template-columns: minmax(0, 1fr);'),'Layout celular em uma coluna');
+  for(const n of [5,4,3,2]) assert.ok(theme.includes('column-count: '+n+';'),'Grade responsiva: '+n+' colunas');
 
   assert.ok(theme.includes('MOBILE EDITORIAL'),'Ajustes mobile editoriais presentes');
   assert.ok(script.includes('window.innerWidth <= 600'),'Navegação enquadra a seção de projetos sem faixa vazia no celular');
-  assert.ok(theme.includes('grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr);'),'Duas colunas de fotos preservadas no celular');
+  assert.ok(theme.includes('column-count: 2;'),'Duas colunas de fotos no celular');
   assert.ok(theme.includes('@media (max-width: 359px)'),'Fallback para celulares muito estreitos');
   assert.ok(theme.includes('.site-header .logo-texto'),'Logotipo completo preservado');
   assert.ok(theme.includes('grid-template-columns: repeat(2, minmax(0, 1fr));'),'Botões principais em dupla');
   assert.ok(theme.includes('.cine-top { flex-direction: row'),'Assinatura do filme preservada lado a lado');
   assert.ok(theme.includes('.atendimento .atendimento-acao'),'Ações de contato preservadas');
 
-  assert.ok(theme.includes('.portfolio-frame.is-active'),'Slides com transição');
+  assert.ok(!theme.includes('.portfolio-frame.is-active'),'Sem estados de slide');
   assert.ok(script.includes('prefers-reduced-motion: reduce'),'Acessibilidade do movimento');
-  assert.ok(script.includes('state.visible && !document.hidden'),'Slides pausam fora da tela');
-  assert.ok(script.includes('galleryEntries.indexOf(frame)'),'Lightbox abre a foto visível');
+  assert.ok(!script.includes('const canRotate = state'),'Sem temporizador de galeria');
+  assert.ok(script.includes("card.addEventListener('click', () => abrir(index))"),'Lightbox abre a fotografia clicada');
   const cta=html.split('<div class="gallery-cta-center">',2)[1]?.split('</div>',1)[0] || '';
   assert.ok(cta.includes('<h3>Imagine o que podemos criar para o seu ambiente.</h3>'),'Título central mantido');
   assert.ok(cta.includes('href="#contato"'),'Link continua levando ao atendimento');
