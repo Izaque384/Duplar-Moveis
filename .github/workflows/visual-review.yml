@@ -12,7 +12,7 @@ on:
       - assets/img/**
       - assets/video/**
   pull_request:
-    branches: [develop]
+    branches: [develop, main]
     paths:
       - .github/workflows/visual-review.yml
       - index.html
@@ -70,41 +70,37 @@ jobs:
               const portfolio=await page.evaluate(()=>{
                 const section=document.querySelector('#ambientes');
                 const grid=section.querySelector('.ambientes-grid');
-                const tiles=[...grid.querySelectorAll('.portfolio-tile')];
+                const tiles=[...grid.querySelectorAll(':scope > .portfolio-tile')];
                 const frames=[...grid.querySelectorAll('.portfolio-frame')];
-                const columns=getComputedStyle(grid.querySelector('.portfolio-columns')).gridTemplateColumns.trim().split(/\s+/).length;
+                const rects=tiles.map(tile=>tile.getBoundingClientRect());
                 return {
                   tiles:tiles.length,frames:frames.length,
-                  active:frames.filter(f=>f.classList.contains('is-active')).length,
-                  columns,
+                  visible:frames.filter(f=>{const r=f.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(f).opacity==='1';}).length,
+                  columns:Number(getComputedStyle(grid).columnCount),
+                  unique:new Set(frames.map(f=>f.dataset.full)).size,
                   newPhotos:frames.filter(f=>(f.dataset.full||'').includes('/portfolio-duplar/')).length,
                   overlays:grid.querySelectorAll('.ambiente-legenda,.ambiente-nome,.card-index').length,
                   overflow:section.scrollWidth>section.clientWidth+2,
-                  horizontalKitchenRemoved:!frames.some(f=>(f.dataset.full||'').includes('cozinha-planejada-full')),
-                  kitchenSlides:grid.querySelectorAll('[data-portfolio-tile="cozinhas"] .portfolio-frame').length,
-                  flow:getComputedStyle(grid).gridAutoFlow,
+                  compact:grid.getBoundingClientRect().width<=1201,
+                  maxTile:Math.max(...rects.map(r=>r.width)),
+                  overlap:rects.some((r,i)=>rects.slice(i+1).some(s=>Math.min(r.right,s.right)-Math.max(r.left,s.left)>2&&Math.min(r.bottom,s.bottom)-Math.max(r.top,s.top)>2)),
                   proportionsMatch:tiles.every(tile=>{
-                    const img=tile.querySelector('.portfolio-frame.is-active img');
+                    const img=tile.querySelector('img');
                     const r=tile.getBoundingClientRect();
-                    const expected=(img.naturalWidth||Number(img.getAttribute('width')))/(img.naturalHeight||Number(img.getAttribute('height')));
-                    return Math.abs(r.width/r.height-expected)<.025;
+                    return Math.abs(r.width/r.height-img.naturalWidth/img.naturalHeight)<.025;
                   }),
                   noCrop:frames.every(frame=>getComputedStyle(frame.querySelector('img')).objectFit==='contain'),
-                  independentColumns:grid.querySelectorAll('.portfolio-column').length,
-                  columnCounts:[...grid.querySelectorAll('.portfolio-column')].map(col=>col.querySelectorAll('.portfolio-tile').length),
-                  whiteOfficeRemoved:!grid.querySelector('[data-portfolio-tile="detalhes"]') && !frames.some(f=>(f.dataset.full||'').includes('projeto-06')),
-                  fade:getComputedStyle(frames[0]).transitionDuration
+                  noSlides:!grid.querySelector('.is-active,.portfolio-column,.portfolio-columns,[data-portfolio-tile]'),
+                  removedPhotos:!frames.some(f=>/cozinha-planejada-full|projeto-06/.test(f.dataset.full||''))
                 };
               });
-              if(portfolio.tiles!==6||portfolio.frames!==14||portfolio.active!==6||
-                portfolio.newPhotos!==10||portfolio.overlays!==0||portfolio.overflow||
-                !portfolio.proportionsMatch||!portfolio.noCrop||portfolio.independentColumns!==3||
-                !portfolio.columnCounts.every(n=>n===2)||!portfolio.whiteOfficeRemoved||
-                !portfolio.horizontalKitchenRemoved||portfolio.kitchenSlides!==4||
-                portfolio.columns!==(cfg.width>1100?3:cfg.width>=360?2:1)||
-                parseFloat(portfolio.fade)>.01)
-                throw Error(cfg.name+' editorial portfolio issue: '+JSON.stringify(portfolio));
-              console.log('PASS editorial portfolio '+cfg.name+' '+JSON.stringify(portfolio));
+              const expectedColumns=cfg.width>1100?5:cfg.width>850?4:cfg.width>600?3:2;
+              if(portfolio.tiles!==14||portfolio.frames!==14||portfolio.visible!==14||portfolio.unique!==14||
+                portfolio.newPhotos!==10||portfolio.overlays!==0||portfolio.overflow||!portfolio.compact||
+                portfolio.overlap||!portfolio.proportionsMatch||!portfolio.noCrop||!portfolio.noSlides||
+                !portfolio.removedPhotos||portfolio.columns!==expectedColumns||portfolio.maxTile>320)
+                throw Error(cfg.name+' static portfolio issue: '+JSON.stringify(portfolio));
+              console.log('PASS compact static portfolio '+cfg.name+' '+JSON.stringify(portfolio));
               const galleryCta=await page.evaluate(()=>{
                 const cta=document.querySelector('#ambientes .gallery-cta-center');
                 if(!cta)return {missing:true};
@@ -180,8 +176,8 @@ jobs:
                   const logo=document.querySelector('.logo-texto');
                   const actions=[...document.querySelectorAll('.hero .hero-actions .btn')];
                   const boxes=actions.map(a=>a.getBoundingClientRect());
-                  const cols=document.querySelector('.portfolio-columns');
-                  const colsCount=getComputedStyle(cols).gridTemplateColumns.trim().split(/\s+/).length;
+                  const cols=document.querySelector('.ambientes-grid');
+                  const colsCount=Number(getComputedStyle(cols).columnCount);
                   const footer=getComputedStyle(document.querySelector('.footer-socials')).gridTemplateColumns.trim().split(/\s+/).length;
                   const heading=document.querySelector('#ambientes .section-heading-row h2');
                   const container=heading.closest('.section-heading-row');
@@ -202,7 +198,7 @@ jobs:
                 });
                 if(!mobileLayout.logoVisible || mobileLayout.heroActions!==2||!mobileLayout.actionFit||
                   mobileLayout.actionLayout!==(cfg.width>=360?'paired':'stacked')||
-                  mobileLayout.columnCount!==(cfg.width>=360?2:1)||
+                  mobileLayout.columnCount!==2||
                   mobileLayout.footerColumns!==2||!mobileLayout.headingFit||
                   !mobileLayout.cineTop||mobileLayout.pageOverflow)
                   throw Error(cfg.name+' mobile editorial structure issue: '+JSON.stringify(mobileLayout));
@@ -391,8 +387,11 @@ jobs:
                 if(await toggle.getAttribute('aria-expanded')!=='true')throw Error('mobile menu did not open');
                 await page.keyboard.press('Escape');
                 if(await toggle.getAttribute('aria-expanded')!=='false')throw Error('mobile menu did not close');
-                await page.locator('.ambiente-card').first().click();
+                const selected=page.locator('.ambiente-card').nth(7);
+                const expected=await selected.locator('picture').getAttribute('data-full');
+                await selected.click();
                 if(!(await page.locator('#lightbox').isVisible()))throw Error('lightbox did not open');
+                if(await page.locator('#lbImg').getAttribute('src')!==expected)throw Error('lightbox opened wrong image');
                 await page.keyboard.press('Escape');
                 await page.waitForTimeout(350);
                 if(await page.locator('#lightbox').isVisible())throw Error('lightbox did not close');

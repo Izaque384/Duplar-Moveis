@@ -131,7 +131,7 @@ if (navToggle && nav) {
 // Revelação ao rolar
 // ============================================
 const revealTargets = document.querySelectorAll(
-  '.depoimento-intro, .depoimento-card, .ambiente-card, .atendimento-container'
+  '.depoimento-intro, .depoimento-card, .atendimento-container'
 );
 const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 if ('IntersectionObserver' in window && !prefersReducedMotion) {
@@ -353,8 +353,7 @@ if ('IntersectionObserver' in window && !prefersReducedMotion) {
 })();
 
 // ============================================
-// Portfólio: slides sutis por ambiente e lightbox das 20 fotografias.
-// Sem carrossel automático para usuários com movimento reduzido.
+// Portfólio: todas as fotografias visíveis em grade fixa, com lightbox.
 // ============================================
 const lightbox = document.getElementById('lightbox');
 const lbImg = document.getElementById('lbImg');
@@ -366,76 +365,10 @@ const lbNext = document.getElementById('lbNext');
 const cards = Array.from(document.querySelectorAll('.portfolio-tile'));
 
 if (lightbox && cards.length) {
-  const galleryEntries = cards.flatMap(card => [...card.querySelectorAll('.portfolio-frame')]);
-  const prefersReducedGalleryMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const galleryEntries = cards.map(card => card.querySelector('.portfolio-frame'));
   let atual = 0;
   let ultimoFoco = null;
   let fecharTimer = null;
-  let isGalleryOpen = false;
-
-  const states = cards.map((card, index) => ({
-    card,
-    slides: [...card.querySelectorAll('.portfolio-frame')],
-    current: 0,
-    visible: false,
-    delay: 4700 + index * 300,
-    timeout: null
-  }));
-
-  // Cada imagem define a altura do seu próprio bloco, mesmo no carregamento lazy.
-  const syncAspect = (state, frame) => {
-    const img = frame?.querySelector('img');
-    if (!img) return;
-    const width = img.naturalWidth || Number(img.getAttribute('width'));
-    const height = img.naturalHeight || Number(img.getAttribute('height'));
-    if (width > 0 && height > 0) state.card.style.aspectRatio = `${width} / ${height}`;
-  };
-  states.forEach(state => syncAspect(state, state.slides[state.current]));
-
-  const canRotate = state => state.slides.length > 1 &&
-    state.visible && !document.hidden && !prefersReducedGalleryMotion.matches &&
-    !isGalleryOpen && !state.card.matches(':hover') &&
-    !state.card.contains(document.activeElement);
-
-  const refresh = state => {
-    window.clearTimeout(state.timeout);
-    state.timeout = null;
-    if (!canRotate(state)) return;
-    state.timeout = window.setTimeout(() => {
-      if (!canRotate(state)) { refresh(state); return; }
-      const next = (state.current + 1) % state.slides.length;
-      syncAspect(state, state.slides[next]);
-      state.slides[state.current].classList.remove('is-active');
-      state.slides[next].classList.add('is-active');
-      state.current = next;
-      refresh(state);
-    }, state.delay);
-  };
-  const refreshAll = () => states.forEach(refresh);
-
-  states.forEach(state => {
-    state.card.addEventListener('mouseenter', () => refresh(state));
-    state.card.addEventListener('mouseleave', () => refresh(state));
-    state.card.addEventListener('focusin', () => refresh(state));
-    state.card.addEventListener('focusout', () => refresh(state));
-  });
-  if ('IntersectionObserver' in window) {
-    const observer = new IntersectionObserver(entries => {
-      entries.forEach(entry => {
-        const state = states.find(value => value.card === entry.target);
-        if (!state) return;
-        state.visible = entry.isIntersecting;
-        refresh(state);
-      });
-    }, { threshold: .12 });
-    cards.forEach(card => observer.observe(card));
-  } else {
-    states.forEach(state => { state.visible = true; refresh(state); });
-  }
-  document.addEventListener('visibilitychange', refreshAll);
-  if (prefersReducedGalleryMotion.addEventListener) {
-    prefersReducedGalleryMotion.addEventListener('change', refreshAll);
-  }
 
   const mostrar = i => {
     atual = (i + galleryEntries.length) % galleryEntries.length;
@@ -451,8 +384,6 @@ if (lightbox && cards.length) {
   const abrir = i => {
     window.clearTimeout(fecharTimer);
     ultimoFoco = document.activeElement;
-    isGalleryOpen = true;
-    refreshAll();
     mostrar(i);
     lightbox.hidden = false;
     document.body.classList.add('no-scroll');
@@ -467,17 +398,12 @@ if (lightbox && cards.length) {
       lightbox.hidden = true;
       lbImg.src = '';
       lbSource.srcset = '';
-      isGalleryOpen = false;
-      refreshAll();
     }, 300);
     if (ultimoFoco) ultimoFoco.focus();
   };
 
-  states.forEach(state => {
-    state.card.addEventListener('click', () => {
-      const frame = state.slides[state.current];
-      abrir(galleryEntries.indexOf(frame));
-    });
+  cards.forEach((card, index) => {
+    card.addEventListener('click', () => abrir(index));
   });
 
   lbFechar.addEventListener('click', fechar);
