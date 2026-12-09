@@ -52,8 +52,8 @@ test('hero não carrega fotografias antigas durante inicialização',()=>{
  const css=readFileSync('theme-monochrome.css','utf8');
  assert.ok(html.includes('class="hero-poster" src="assets/video/hero-duplar-poster-v2.jpg"'));
  assert.ok(html.includes('poster="assets/video/hero-duplar-poster-v2.jpg"'));
- assert.ok(html.includes('data-src-desktop="assets/video/hero-duplar-wide-v2.mp4"'));
- assert.ok(html.includes('data-src-mobile="assets/video/hero-duplar-mobile-v2.mp4"'));
+ assert.ok(html.includes('data-src-desktop="assets/video/hero-duplar-wide-v3.mp4"'));
+ assert.ok(html.includes('data-src-mobile="assets/video/hero-duplar-mobile-v3.mp4"'));
  for(const name of ['assets/img/hero.jpg','assets/img/hero.webp','assets/img/hero-cozinha-ajustada.avif']){
    assert.equal(html.includes(name),false);
    assert.equal(existsSync('dist/'+name),false);
@@ -270,16 +270,23 @@ test('diagnóstico do acesso WhatsApp não expõe segredos e exige responsável 
  assert.ok(api.indexOf("if (!user.admin)")<api.indexOf(route));
  assert.ok(api.indexOf(route)<api.indexOf("if (method === 'GET' && route === 'admin/clients')"));
  const source=api.slice(api.indexOf('function clientAccessReadiness()'),api.indexOf('function sha(value)'));
- for(const key of ['PORTAL_OTP_SECRET','META_WHATSAPP_TOKEN','META_PHONE_NUMBER_ID','PORTAL_SUPPORT_WHATSAPP']){
+ for(const key of ['PORTAL_OTP_SECRET','PORTAL_SUPPORT_WHATSAPP']){
    assert.ok(source.includes(key));
  }
+ const provider=readFileSync('server/client-otp-provider.mjs','utf8');
+ for(const key of ['PORTAL_OTP_PROVIDER','META_WHATSAPP_TOKEN','META_PHONE_NUMBER_ID','PAZI_CONNECTION_API_KEY']) assert.ok(provider.includes(key));
+ assert.ok(source.includes('otpProviderStatus(env)'));
+ assert.ok(api.includes('await sendClientOtp({ env, phone, code, requestId: id })'));
+ assert.ok(api.includes('DELETE FROM portal_otps WHERE id = $1'));
+ assert.ok(!provider.includes('console.log'));
+ assert.ok(!provider.includes('console.error'));
  assert.ok(source.includes('templateApprovalVerified: false'));
  assert.ok(source.includes('deliveryTested: false'));
  assert.ok(source.includes('configurationComplete:'));
  assert.ok(!source.includes('accessToken: accessToken'));
  assert.ok(!source.includes('otpSecret: otpSecret,'));
  for(const id of ['otpPanel','otpSummary','otpSecretState','otpMetaTokenState','otpPhoneIdState',
-  'otpSupportState','otpTemplateState','refreshOtpStatus']){
+  'otpSupportState','otpTemplateState','refreshOtpStatus','otpProviderState','otpPaziKeyState','otpPaziRow']){
    assert.match(html,new RegExp('id="'+id+'"'));
  }
  assert.ok(html.includes('id="otpPanel" hidden'));
@@ -446,3 +453,26 @@ test('seção 04 liga diretamente à área do cliente sem etapa intermediária',
   assert.ok(css.includes('padding-top: clamp(3.5rem, 6vw, 6rem);'),'Altura compacta preservada');
 });
 
+
+
+test('botão secundário do hero abre diretamente a área do cliente',()=>{
+  const html=readFileSync('index.html','utf8');
+  const hero=html.split('<section class="hero" id="topo">',2)[1]?.split('</section>',1)[0] || '';
+  assert.ok(hero.includes('<a href="cliente/" class="btn btn-ghost">Já sou cliente <span aria-hidden="true">↗</span></a>'));
+  assert.ok(hero.includes('Solicitar um orçamento'));
+  assert.ok(!hero.includes('Conhecer os projetos'));
+  assert.ok(existsSync('cliente/index.html'));
+});
+
+
+test('hero pausa fora da tela e preserva o fallback de movimento reduzido',()=>{
+  const js=readFileSync('script.js','utf8');
+  const hero=js.split('// Hero cinematografico — reprodução econômica',2)[1] || '';
+  assert.ok(hero.includes('intersectionRatio >= .12'));
+  assert.ok(hero.includes('!document.hidden'));
+  assert.ok(hero.includes('video.pause()'));
+  assert.ok(hero.includes("video.preload = 'metadata'"));
+  assert.ok(hero.includes("video.removeAttribute('src')"));
+  assert.ok(hero.includes('connection?.saveData'));
+  assert.ok(hero.includes('reduced.matches'));
+});

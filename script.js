@@ -565,49 +565,116 @@ if (mobileContact && heroSection && 'IntersectionObserver' in window) {
 
 
 // ============================================
-// Hero cinematografico — reproducao com fallback
+// Hero cinematografico — reprodução econômica e fallback estável.
 // ============================================
-const duplarHeroVideo = document.getElementById('heroVideo');
-if (duplarHeroVideo) {
-  const heroMedia = duplarHeroVideo.closest('.hero-media');
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const saveData = Boolean(navigator.connection && navigator.connection.saveData);
+(() => {
+  const video = document.getElementById('heroVideo');
+  const hero = document.getElementById('topo');
+  const media = video?.closest('.hero-media');
+  if (!video || !hero || !media) return;
 
-  if (!reduceMotion && !saveData) {
-    duplarHeroVideo.muted = true;
-    duplarHeroVideo.defaultMuted = true;
-    duplarHeroVideo.playsInline = true;
-    duplarHeroVideo.preload = 'auto';
-    const mobileHero = window.matchMedia('(max-width: 600px)').matches;
-    duplarHeroVideo.src = mobileHero
-      ? duplarHeroVideo.dataset.srcMobile
-      : duplarHeroVideo.dataset.srcDesktop;
-    duplarHeroVideo.load();
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const connection = navigator.connection;
+  const mobile = window.matchMedia('(max-width: 600px)');
+  let visible = false;
+  let loaded = false;
+  let failed = false;
+  let blocked = false;
+  let pending = false;
 
-    duplarHeroVideo.addEventListener('playing', () => {
-      heroMedia?.classList.add('is-video-ready');
-    });
-    duplarHeroVideo.addEventListener('error', () => {
-      heroMedia?.classList.remove('is-video-ready');
-    });
+  const staticMode = () => reduced.matches || Boolean(connection?.saveData);
+  const shouldPlay = () => visible && !document.hidden && !staticMode() && !failed;
+  const setActive = active => document.body.classList.toggle('hero-video-active', active);
+  const pause = () => { video.pause(); setActive(false); };
 
-    const tryPlayHero = () => {
-      const attempt = duplarHeroVideo.play();
-      if (attempt && typeof attempt.catch === 'function') {
-        attempt.catch(() => {
-          // Autoplay bloqueado: a fotografia continua visivel.
-          heroMedia?.classList.remove('is-video-ready');
-        });
+  video.muted = true;
+  video.defaultMuted = true;
+  video.playsInline = true;
+
+  function syncPlayback() {
+    if (!shouldPlay()) {
+      pause();
+      if (staticMode()) {
+        media.classList.remove('is-video-ready');
+        if (loaded) {
+          video.removeAttribute('src');
+          video.preload = 'none';
+          video.load();
+          loaded = false;
+          failed = false;
+        }
       }
-    };
-    tryPlayHero();
-    document.addEventListener('visibilitychange', () => {
-      if (document.hidden) duplarHeroVideo.pause();
-      else tryPlayHero();
+      return;
+    }
+    if (!loaded) {
+      const source = mobile.matches ? video.dataset.srcMobile : video.dataset.srcDesktop;
+      if (!source) return;
+      loaded = true;
+      video.preload = 'metadata';
+      video.src = source;
+    }
+    if (blocked || pending || !video.paused) return;
+    pending = true;
+    Promise.resolve(video.play()).catch(error => {
+      // A pausa ao sair da tela pode abortar uma tentativa pendente.
+      if (error?.name !== 'AbortError') {
+        blocked = true;
+        media.classList.remove('is-video-ready');
+      }
+    }).finally(() => {
+      pending = false;
+      if (!shouldPlay()) pause();
+      else if (!blocked && video.paused && !failed) {
+        // Não repetir automaticamente falhas/abortos; a próxima entrada
+        // no hero ou mudança de visibilidade permite uma nova tentativa.
+      }
     });
-  } else {
-    duplarHeroVideo.pause();
-    // Nao carrega video se o visitante pediu movimento reduzido ou economia de dados.
-    duplarHeroVideo.preload = 'none';
   }
-}
+  video.addEventListener('playing', () => {
+    if (!shouldPlay()) { pause(); return; }
+    media.classList.add('is-video-ready');
+    setActive(true);
+  });
+  video.addEventListener('pause', () => setActive(false));
+  video.addEventListener('error', () => {
+    if (!loaded) return;
+    failed = true;
+    media.classList.remove('is-video-ready');
+    pause();
+  });
+
+  function updateVisible(next) {
+    if (next && !visible) blocked = false;
+    visible = next;
+    syncPlayback();
+  }
+  function inViewport() {
+    const bounds = hero.getBoundingClientRect();
+    const intersection = Math.max(0, Math.min(bounds.bottom, innerHeight) - Math.max(bounds.top, 0));
+    return intersection >= Math.min(bounds.height, innerHeight) * .12;
+  }
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(entries => {
+      updateVisible(entries[0].isIntersecting && entries[0].intersectionRatio >= .12);
+    }, { threshold: [.12] });
+    observer.observe(hero);
+  } else {
+    let scheduled = false;
+    const check = () => {
+      if (scheduled) return;
+      scheduled = true;
+      requestAnimationFrame(() => { scheduled = false; updateVisible(inViewport()); });
+    };
+    window.addEventListener('scroll', check, { passive: true });
+    window.addEventListener('resize', check, { passive: true });
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) blocked = false;
+    syncPlayback();
+  });
+  window.addEventListener('pagehide', pause);
+  window.addEventListener('pageshow', () => { blocked = false; updateVisible(inViewport()); });
+  reduced.addEventListener?.('change', () => { blocked = false; syncPlayback(); });
+  connection?.addEventListener?.('change', () => { blocked = false; syncPlayback(); });
+  updateVisible(inViewport());
+})();

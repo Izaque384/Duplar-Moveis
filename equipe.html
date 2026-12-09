@@ -230,15 +230,17 @@
               </div>
               <p id="otpSummary" class="otp-summary" role="status" aria-live="polite">Verificando configuração...</p>
               <div class="otp-status-list" aria-label="Configurações necessárias">
+                <div><span>Provedor de envio</span><strong id="otpProviderState">Verificando...</strong></div>
                 <div><span>Chave de autenticação</span><strong id="otpSecretState">Verificando...</strong></div>
-                <div><span>Token de envio da Meta</span><strong id="otpMetaTokenState">Verificando...</strong></div>
-                <div><span>Número remetente da Meta</span><strong id="otpPhoneIdState">Verificando...</strong></div>
+                <div id="otpPaziRow" hidden><span>Chave da conexão PAZI</span><strong id="otpPaziKeyState">Verificando...</strong></div>
+                <div id="otpMetaTokenRow"><span>Token de envio da Meta</span><strong id="otpMetaTokenState">Verificando...</strong></div>
+                <div id="otpPhoneIdRow"><span>Número remetente da Meta</span><strong id="otpPhoneIdState">Verificando...</strong></div>
                 <div><span>WhatsApp de atendimento</span><strong id="otpSupportState">Verificando...</strong></div>
-                <div><span>Modelo de mensagem</span><strong id="otpTemplateState">Verificando...</strong></div>
+                <div id="otpTemplateRow"><span>Modelo de mensagem</span><strong id="otpTemplateState">Verificando...</strong></div>
               </div>
               <div class="otp-footer-actions">
                 <button type="button" class="admin-small-button" id="refreshOtpStatus">Verificar novamente</button>
-                <span>O status não confirma aprovação do modelo na Meta nem entrega de mensagens. Faça um teste com um cliente autorizado antes de liberar o acesso.</span>
+                <span>O status verifica a configuração, não a entrega. Faça um teste com um cliente autorizado antes de liberar o acesso. A PAZI registra mensagens no histórico de atendimento.</span>
               </div>
             </section>
           </div>

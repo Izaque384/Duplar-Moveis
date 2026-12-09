@@ -42,6 +42,10 @@ A senha é protegida por scrypt, com salt individual e N=131072, r=8, p=1. As se
 
 A recuperação de senha do responsável principal não possui fluxo automático nesta versão. Não criar senha padrão. Recomendamos adotar MFA (TOTP ou passkeys) antes do uso real, já que os administradores podem acessar documentos pessoais. O segundo fator ainda não está implementado.
 
+## Autenticação via WhatsApp
+
+O provedor PAZI WhatsApp Lite está disponível como alternativa explícita na develop. Consulte [o guia de ativação atualizado](ATIVACAO-CLIENTES-WHATSAPP.md). O procedimento abaixo refere-se ao provedor Meta, selecionado por padrão quando PORTAL_OTP_PROVIDER não estiver configurado.
+
 ## Autenticação com API oficial da Meta
 1. Criar app no Meta Developers, configurar WhatsApp Business Platform e identificar Phone Number ID.
 2. Registrar o número remetente, cuidando da coexistência/migração caso já seja usado no WhatsApp Business.

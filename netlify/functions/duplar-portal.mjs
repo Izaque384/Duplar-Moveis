@@ -5,6 +5,7 @@ const pool = new Pool({ connectionString: process.env.DATABASE_URL, max: 5, conn
 const getDatabase = () => ({ pool });
 import { getStore } from '@netlify/blobs';
 import { handleAdminAuth } from '../../server/admin-auth.mjs';
+import { otpProviderStatus, sendClientOtp } from '../../server/client-otp-provider.mjs';
 
 const COOKIE = 'duplar_sid';
 const MAX_FILE_BYTES = 4 * 1024 * 1024;
@@ -33,21 +34,17 @@ function normalizePhone(input) {
 
 /* Diagnóstico sem valores sensíveis, visível somente ao responsável principal. */
 function clientAccessReadiness() {
-  const otpSecret = env('PORTAL_OTP_SECRET');
-  const accessToken = env('META_WHATSAPP_TOKEN');
-  const phoneNumberId = env('META_PHONE_NUMBER_ID');
-  const templateName = env('META_AUTH_TEMPLATE') || 'duplar_codigo_acesso';
-  const supportPhone = normalizePhone(env('PORTAL_SUPPORT_WHATSAPP'));
+  const providerStatus = otpProviderStatus(env);
   const checks = {
-    otpSecret: otpSecret.length >= 32,
-    metaToken: Boolean(accessToken.trim()),
-    phoneNumberId: /^[0-9]{5,25}$/.test(phoneNumberId),
-    supportPhone: Boolean(supportPhone)
+    otpSecret: env('PORTAL_OTP_SECRET').length >= 32,
+    ...providerStatus.checks,
+    supportPhone: Boolean(normalizePhone(env('PORTAL_SUPPORT_WHATSAPP')))
   };
   return {
+    provider: providerStatus.provider,
     checks,
-    templateName: /^[a-z0-9_]{1,512}$/.test(templateName) ? templateName : 'Nome inválido',
-    configurationComplete: checks.otpSecret && checks.metaToken && checks.phoneNumberId,
+    templateName: providerStatus.templateName,
+    configurationComplete: checks.otpSecret && providerStatus.providerReady,
     templateApprovalVerified: false,
     deliveryTested: false
   };
@@ -109,68 +106,71 @@ async function currentUser(db, req) {
   if(!admin && !clientId)return null;
   return { clientId, admin, adminId:admin?s.admin_id:null, name:admin?s.admin_name:s.client_name, email:admin?s.admin_email:null, role:admin?s.admin_role:null };
 }
-async function sendOtp(phone, code) {
-  const token = env('META_WHATSAPP_TOKEN');
-  const phoneId = env('META_PHONE_NUMBER_ID');
-  if (!token || !phoneId) throw new Error('meta-not-configured');
-  const version = env('META_GRAPH_VERSION') || 'v27.0';
-  if (!/^v[0-9]{1,2}\.[0-9]$/.test(version)) throw new Error('invalid-graph-version');
-  const payload = {
-    messaging_product: 'whatsapp',
-    to: phone,
-    type: 'template',
-    template: {
-      name: env('META_AUTH_TEMPLATE') || 'duplar_codigo_acesso',
-      language: { code: 'pt_BR' },
-      components: [
-        { type: 'body', parameters: [{ type: 'text', text: code }] },
-        { type: 'button', sub_type: 'url', index: '0', parameters: [{ type: 'text', text: code }] }
-      ]
-    }
-  };
-  const meta = await fetch('https://graph.facebook.com/' + version + '/' + encodeURIComponent(phoneId) + '/messages', {
-    method: 'POST',
-    headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload),
-    signal: AbortSignal.timeout(12000)
-  });
-  if (!meta.ok) throw new Error('meta-send-failed');
+// Transaction-scoped advisory locks serialize all requests for the same IP
+// and phone across Netlify instances. Separate namespaces avoid lock-order
+// cycles; a verification takes only the phone lock, never the IP lock.
+async function lockOtpPhone(client, phone) {
+  await client.query('SELECT pg_advisory_xact_lock(1146441802, hashtext($1::text))', [phone]);
 }
 async function requestCode(db, req, context) {
-  if (env('PORTAL_OTP_SECRET').length < 32 || !env('META_WHATSAPP_TOKEN') || !env('META_PHONE_NUMBER_ID')) {
+  if (!clientAccessReadiness().configurationComplete) {
     return response({ error: 'servico_indisponivel' }, 503);
   }
   const data = await jsonBody(req);
   const phone = normalizePhone(data.phone);
   if (!phone) return errorMessage('telefone_invalido');
   const ip = String(context.ip || 'unknown').slice(0, 100);
-  // Registro inclui telefones não cadastrados para impedir abuso e não revelar cadastros.
-  const limits = await db.pool.query(
-    "SELECT (SELECT count(*) FROM portal_otp_requests WHERE phone = $1 AND created_at > now() - interval '15 minutes') AS phone_total, (SELECT count(*) FROM portal_otp_requests WHERE requester_ip = $2 AND created_at > now() - interval '15 minutes') AS ip_total",
-    [phone, ip]
-  );
-  if (Number(limits.rows[0].phone_total) >= 3 || Number(limits.rows[0].ip_total) >= 12) {
-    return response({ error: 'muitas_tentativas' }, 429);
-  }
-  await db.pool.query('INSERT INTO portal_otp_requests (phone, requester_ip) VALUES ($1, $2)', [phone, ip]);
-  const client = await db.pool.query('SELECT id FROM portal_clients WHERE phone = $1 AND active = true LIMIT 1', [phone]);
-  if (!client.rowCount) {
-    return response({ ok: true, message: 'Se o número estiver cadastrado, o código será enviado.' });
-  }
-  const id = randomUUID();
-  const code = String(randomInt(0, 1000000)).padStart(6, '0');
-  await db.pool.query(
-    "INSERT INTO portal_otps (id, phone, code_hash, requester_ip, expires_at) VALUES ($1, $2, $3, $4, now() + interval '5 minutes')",
-    [id, phone, codeHash(id, phone, code), ip]
-  );
+  const neutral = { ok: true, message: 'Se o número estiver cadastrado, o código será enviado.' };
+  const client = await db.pool.connect();
+  let pending;
   try {
-    await sendOtp(phone, code);
+    await client.query('BEGIN ISOLATION LEVEL READ COMMITTED');
+    // Always acquire IP before phone. Separate statements under READ COMMITTED
+    // see reservations committed by the previous lock holder.
+    await client.query('SELECT pg_advisory_xact_lock(1146441801, hashtext($1::text))', [ip]);
+    await lockOtpPhone(client, phone);
+    const limits = await client.query(
+      "SELECT (SELECT count(*) FROM portal_otp_requests WHERE phone = $1 AND created_at > statement_timestamp() - interval '15 minutes') AS phone_total, (SELECT count(*) FROM portal_otp_requests WHERE requester_ip = $2 AND created_at > statement_timestamp() - interval '15 minutes') AS ip_total",
+      [phone, ip]
+    );
+    if (Number(limits.rows[0].phone_total) >= 3 || Number(limits.rows[0].ip_total) >= 12) {
+      await client.query('COMMIT');
+      return response({ error: 'muitas_tentativas' }, 429);
+    }
+    // Unknown numbers also consume the quota, without revealing registration.
+    await client.query('INSERT INTO portal_otp_requests (phone, requester_ip, created_at) VALUES ($1, $2, statement_timestamp())', [phone, ip]);
+    const customer = await client.query('SELECT id FROM portal_clients WHERE phone = $1 AND active = true LIMIT 1', [phone]);
+    if (!customer.rowCount) {
+      await client.query('COMMIT');
+      return response(neutral);
+    }
+    const id = randomUUID();
+    const code = String(randomInt(0, 1000000)).padStart(6, '0');
+    // Retire every older OTP, including one that has not been delivered yet.
+    // If delivery of the new OTP fails, older codes remain retired.
+    await client.query('UPDATE portal_otps SET used_at = statement_timestamp() WHERE phone = $1 AND used_at IS NULL', [phone]);
+    await client.query(
+      "INSERT INTO portal_otps (id, phone, code_hash, requester_ip, created_at, expires_at) VALUES ($1, $2, $3, $4, statement_timestamp(), statement_timestamp() + interval '5 minutes')",
+      [id, phone, codeHash(id, phone, code), ip]
+    );
+    await client.query('COMMIT');
+    pending = { id, code };
+  } catch (err) {
+    await client.query('ROLLBACK');
+    throw err;
+  } finally {
+    client.release();
+  }
+  // Do not keep a database transaction or advisory lock during the PAZI call.
+  const { id, code } = pending;
+  try {
+    await sendClientOtp({ env, phone, code, requestId: id });
   } catch (err) {
     await db.pool.query('DELETE FROM portal_otps WHERE id = $1', [id]);
     console.error('Duplar: falha no provedor de autenticação:', err?.message?.replace(/[^a-z-]/g, '') || 'unknown');
     return response({ error: 'envio_indisponivel' }, 503);
   }
-  return response({ ok: true, message: 'Se o número estiver cadastrado, o código será enviado.' });
+  return response(neutral);
 }
 async function verifyCode(db, req) {
   if (env('PORTAL_OTP_SECRET').length < 32) return response({ error: 'servico_indisponivel' }, 503);
@@ -181,13 +181,16 @@ async function verifyCode(db, req) {
   const client = await db.pool.connect();
   let session = null;
   try {
-    await client.query('BEGIN');
+    await client.query('BEGIN ISOLATION LEVEL READ COMMITTED');
+    await lockOtpPhone(client, phone);
+    // Select the latest row even if consumed or expired: never fall back to
+    // a previous OTP, including rows created before this implementation.
     const selected = await client.query(
-      "SELECT id, code_hash, attempts FROM portal_otps WHERE phone = $1 AND expires_at > now() AND used_at IS NULL ORDER BY created_at DESC LIMIT 1 FOR UPDATE",
+      "SELECT id, code_hash, attempts, used_at, expires_at > statement_timestamp() AS unexpired FROM portal_otps WHERE phone = $1 ORDER BY created_at DESC, id DESC LIMIT 1 FOR UPDATE",
       [phone]
     );
     const attempt = selected.rows[0];
-    if (!attempt || attempt.attempts >= 5) {
+    if (!attempt || attempt.used_at || !attempt.unexpired || attempt.attempts >= 5) {
       await client.query('COMMIT');
       return response({ error: 'codigo_invalido_ou_expirado' }, 401);
     }
@@ -202,7 +205,7 @@ async function verifyCode(db, req) {
       await client.query('COMMIT');
       return response({ error: 'acesso_indisponivel' }, 403);
     }
-    await client.query('UPDATE portal_otps SET used_at = now() WHERE id = $1', [attempt.id]);
+    await client.query('UPDATE portal_otps SET used_at = statement_timestamp() WHERE id = $1', [attempt.id]);
     const token = randomBytes(32).toString('hex');
     await client.query(
       "INSERT INTO portal_sessions (token_hash, phone, client_id, is_admin, expires_at) VALUES ($1, $2, $3, $4, now() + interval '3 days')",

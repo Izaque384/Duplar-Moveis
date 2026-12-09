@@ -264,8 +264,16 @@ async function refreshClientAccessStatus() {
   $('refreshOtpStatus').disabled=true;
   try {
     const status=await api('admin/client-access-status');
+    const isPazi=status.provider==='pazi';
+    const isMeta=status.provider==='meta'||!status.provider;
+    $('otpProviderState').textContent=isPazi?'PAZI · WhatsApp Lite':isMeta?'Meta · API oficial':'Configuração inválida';
+    $('otpPaziRow').hidden=!isPazi;
+    $('otpMetaTokenRow').hidden=!isMeta;
+    $('otpPhoneIdRow').hidden=!isMeta;
+    $('otpTemplateRow').hidden=!isMeta;
     const rows=[
       ['otpSecretState',status.checks?.otpSecret],
+      ['otpPaziKeyState',status.checks?.paziConnectionKey],
       ['otpMetaTokenState',status.checks?.metaToken],
       ['otpPhoneIdState',status.checks?.phoneNumberId],
       ['otpSupportState',status.checks?.supportPhone]
@@ -275,9 +283,9 @@ async function refreshClientAccessStatus() {
       element.textContent=present?'Configurado':'Pendente';
       element.classList.toggle('is-configured',Boolean(present));
     });
-    $('otpTemplateState').textContent=status.templateName||'duplar_codigo_acesso';
+    $('otpTemplateState').textContent=status.templateName||'—';
     $('otpSummary').textContent=status.configurationComplete
-      ? 'Credenciais presentes. Falta confirmar a aprovação do modelo e testar o envio real.'
+      ? isPazi?'Credenciais presentes. Falta testar o envio real pela PAZI.':'Credenciais presentes. Falta confirmar a aprovação do modelo e testar o envio real.'
       : 'Configuração incompleta. O código por WhatsApp ainda não pode ser considerado ativo.';
   } catch {
     $('otpSummary').textContent='Não foi possível verificar a configuração. Atualize a página ou tente novamente.';
