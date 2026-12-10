@@ -48,7 +48,7 @@ if (navToggle && nav) {
   const sections = {
     topo: { selector: '#topo', mode: 'full' },
     ambientes: { selector: '#ambientes .section-heading-row', mode: 'portfolio' },
-    depoimentos: { selector: '#depoimentos .depoimento-grid', mode: 'center' },
+    depoimentos: { selector: '#depoimentos', mode: 'full' },
     diferenciais: { selector: '#diferenciais', mode: 'full' },
     contato: { selector: '#contato .atendimento-container', mode: 'center' },
     galeria: { selector: '#ambientes .ambientes-grid', mode: 'start' }
