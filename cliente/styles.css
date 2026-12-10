@@ -20,7 +20,7 @@
 .entry-header{width:100%;max-width:1660px;padding:28px clamp(25px,5vw,80px);margin:auto auto 0;display:flex;align-items:center;justify-content:space-between;gap:18px}
 .entry-layout{flex:1;max-width:1660px;width:100%;margin:0 auto;padding:clamp(52px,8.5vw,130px) clamp(25px,5vw,80px);display:grid;grid-template-columns:minmax(0,1.08fr) minmax(350px,.79fr);gap:clamp(55px,9vw,170px);align-items:center}
 .entry-copy{max-width:760px}.entry-copy .eyebrow{color:var(--silver)}.entry-copy h1{font-size:clamp(4rem,6.3vw,7.5rem);line-height:1.055;letter-spacing:-.055em;max-width:10ch;margin:30px 0}.entry-copy h1 em,.view-heading h1 em{color:var(--silver);font-style:italic;font-weight:300}.entry-lead{font-size:clamp(1rem,1.5vw,1.2rem);line-height:1.85;max-width:500px;margin-bottom:44px}.entry-values{border-top:1px solid var(--hair-strong);max-width:580px}.entry-values>div{display:grid;grid-template-columns:58px 1fr;gap:20px;padding:15px 0;border-bottom:1px solid var(--hair)}.entry-values span{font:.62rem/1.7 var(--mono);color:var(--silver)}.entry-values p{font-size:.9rem;color:#dddcd8;margin:0}
-.entry-card{position:relative;overflow:hidden;border:1px solid var(--hair-strong);background:linear-gradient(156deg,#292a2d,#1d1e21 80%);padding:clamp(32px,4.2vw,64px);box-shadow:0 40px 100px rgba(0,0,0,.24)}.entry-card .card-kicker{display:flex;justify-content:space-between;gap:20px;border-bottom:1px solid var(--hair);padding-bottom:23px}.micro-mark{color:var(--silver);font-size:1.1rem}.entry-card h2{font-size:clamp(2.45rem,3.35vw,4.3rem);line-height:1.15;margin:54px 0 20px;max-width:12ch}.entry-card>p:not(.entry-disclaimer){font-size:.95rem;max-width:380px;line-height:1.84;margin-bottom:30px}.access-state{display:flex;align-items:center;gap:9px;margin-bottom:26px;color:var(--silver);font-size:.73rem}.access-state-dot{height:7px;width:7px;background:var(--silver);border-radius:50%}.entry-card .primary-action{width:100%;margin-bottom:17px}.entry-disclaimer{font-size:.72rem;line-height:1.65;margin:0;color:var(--soft)}.outlined-circle{position:absolute;border:1px solid rgba(244,242,238,.05);border-radius:50%;width:210px;height:210px;right:-100px;top:80px;pointer-events:none}
+.entry-card{position:relative;overflow:hidden;border:1px solid var(--hair-strong);background:linear-gradient(156deg,#292a2d,#1d1e21 80%);padding:clamp(32px,4.2vw,64px);box-shadow:0 40px 100px rgba(0,0,0,.24)}.entry-card .card-kicker{display:flex;justify-content:space-between;gap:20px;border-bottom:1px solid var(--hair);padding-bottom:23px}.micro-mark{color:var(--silver);font-size:1.1rem}.entry-card h2{font-size:clamp(2.45rem,3.35vw,4.3rem);line-height:1.15;margin:54px 0 20px;max-width:12ch}.entry-card>p:not(.entry-disclaimer){font-size:.95rem;max-width:380px;line-height:1.84;margin-bottom:30px}.access-state{display:flex;align-items:center;gap:9px;margin-bottom:26px;color:var(--silver);font-size:.73rem}.access-state-dot{height:7px;width:7px;background:var(--silver);border-radius:50%}.entry-card .primary-action{width:100%;margin-bottom:17px}.entry-disclaimer{font-size:.72rem;line-height:1.65;margin:0;color:var(--soft);text-align:center}.outlined-circle{position:absolute;border:1px solid rgba(244,242,238,.05);border-radius:50%;width:210px;height:210px;right:-100px;top:80px;pointer-events:none}
 .entry-footer{display:flex;justify-content:space-between;gap:20px;padding:20px clamp(25px,5vw,80px);width:100%;max-width:1660px;margin:0 auto;font:.6rem/1.5 var(--mono);letter-spacing:.15em;color:var(--soft);border-top:1px solid var(--hair)}
 
 /* Portal principal */
@@ -249,7 +249,6 @@
 .portal-login-form .primary-action{width:100%;justify-content:center;text-align:center}
 .portal-login-form .quiet-link{border:0;background:transparent;justify-self:start;padding:8px 0}
 .login-status{color:var(--silver);font-size:.78rem;min-height:18px}.login-status.error{color:#ffc3ba}
-.demo-preview-link{display:inline-block;margin-top:22px;font-size:.58rem}
 .project-switcher{margin-bottom:34px;border:1px solid var(--hair);padding:15px 21px;display:flex;align-items:center;gap:18px}
 .project-switcher label{font:.62rem var(--mono);color:var(--silver);letter-spacing:.12em}
 .project-switcher select{max-width:510px}
@@ -325,7 +324,7 @@
 /* ================================================================
    DUPLAR / CLIENTE - QUATRO TELAS DE USO
    Prioridade para arquivos, dados reais e ações; sem cartões narrativos.
-   Escopo: apenas dashboard autenticado/demonstração, não afeta o login.
+   Escopo: apenas dashboard autenticado, não afeta o login.
    ================================================================ */
 #dashboard .portal-content {
   max-width: 1240px;

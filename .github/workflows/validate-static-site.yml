@@ -75,8 +75,8 @@ jobs:
           assert 'section[id] { scroll-margin-top: 0; }' in Path('theme-monochrome.css').read_text(encoding='utf-8'), 'Compounded native anchor offsets still present'
           assert '02 / DEPOIMENTOS' in html and '@fernando_prado31' in html, 'Instagram testimonial missing'
           assert html.count('class="depoimento-citacao"') == 1, 'Expected one fixed testimonial only'
-          assert html.count('PALAVRAS QUE NOS INSPIRAM') == 1, 'Single testimonial heading'
-          assert '<h2 id="depoimento-titulo">PALAVRAS QUE NOS INSPIRAM</h2>' in html, 'New testimonial title'
+          assert html.count('Palavras que nos <em>inspiram.</em>') == 1, 'Single testimonial heading'
+          assert '<h2 id="depoimento-titulo">Palavras que nos <em>inspiram.</em></h2>' in html, 'New testimonial title'
           assert 'class="depoimento-descricao"' not in html and 'class="depoimento-intro-rodape"' not in html, 'Remove extra introduction'
           assert 'id="sobre"' not in html and 'href="#sobre"' not in html, 'Old about section reference'
           assert 'id="processo"' not in html, 'Removed process section is still present'
@@ -140,8 +140,8 @@ jobs:
           portal_css=Path('cliente/styles.css').read_text(encoding='utf-8')
           portal_js=Path('cliente/app.js').read_text(encoding='utf-8')
           assert 'href="cliente/"' in html, 'Client portal navigation missing'
-          assert 'name="robots" content="noindex,nofollow"' in portal_html, 'Client demo must not be indexed'
-          assert 'demo' in portal_js and 'showDashboard' in portal_js, 'Client experience unavailable'
+          assert 'name="robots" content="noindex,nofollow"' in portal_html, 'Private client portal must not be indexed'
+          assert 'showDashboard' in portal_js and 'demo=1' not in portal_html, 'Authenticated client experience only'
           assert 'id="phoneForm"' in portal_html and 'id="codeForm"' in portal_html, 'OTP login elements missing'
           assert 'assets/img/' in portal_html, 'Client portal must share Duplar branding'
           assert all('data-panel="'+p+'"' in portal_html for p in ('contratos','notas','projeto','atendimento')), 'Four client screens incomplete'

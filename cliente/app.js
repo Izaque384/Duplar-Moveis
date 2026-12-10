@@ -5,7 +5,7 @@ const headings = {contratos:'Contratos',notas:'Notas fiscais',projeto:'Meu proje
 const buttons = Array.from(document.querySelectorAll('.side-link[data-view]'));
 const sections = Array.from(document.querySelectorAll('.portal-view[data-panel]'));
 const sidebar = $('sidebar');
-let demo = false, phone = '', portal = {projects:[],documents:[],supportWhatsapp:'558881734015'};
+let phone = '', portal = {projects:[],documents:[],supportWhatsapp:'558881734015'};
 async function request(path,method='GET',body){
  const opts={method,credentials:'same-origin',headers:{'x-duplar-request':'1'}};
  if(body!==undefined){opts.headers['Content-Type']='application/json';opts.body=JSON.stringify(body);}
@@ -20,7 +20,6 @@ function setView(key){
  buttons.forEach(b=>{const a=b.dataset.view===key;b.classList.toggle('is-active',a);if(a)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
  $('currentSection').textContent=headings[key];
  closeMenu();
- if(demo){const u=new URL(location.href);u.searchParams.set('demo','1');u.searchParams.set('secao',key);history.replaceState(null,'',u.pathname+u.search);}
  window.scrollTo(0,0);
 }
 function empty(id,kind) {
@@ -70,7 +69,7 @@ async function downloadDoc(id,name,button) {
  }
 }
 function documents(id,kind,projectId) {
- const docs=demo||!projectId?[]:portal.documents.filter(d=>d.kind===kind && d.project_id===projectId);
+ const docs=!projectId?[]:portal.documents.filter(d=>d.kind===kind && d.project_id===projectId);
  updateDocumentCount(kind,docs.length);
  const container=$(id);
  container.replaceChildren();
@@ -122,16 +121,16 @@ function clientInitials(name) {
 }
 function renderClientProfile() {
  // Apenas o nome já autorizado pela API; não expõe telefone nem dados de outros clientes.
- const name = demo ? 'Visitante' : (typeof portal.name === 'string' && portal.name.trim() ? portal.name.trim() : 'Cliente Duplar');
+ const name = typeof portal.name === 'string' && portal.name.trim() ? portal.name.trim() : 'Cliente Duplar';
  $('clientProfileName').textContent = name;
  $('clientProfileName').title = name;
  $('clientProfileInitials').textContent = clientInitials(name);
- $('clientProfileLabel').textContent = demo ? 'Prévia ilustrativa' : 'Cliente Duplar';
+ $('clientProfileLabel').textContent = 'Cliente Duplar';
 }
 function showDashboard(){
  $('entryScreen').hidden=true;$('dashboard').hidden=false;
  renderClientProfile();
- $('projectSwitch').hidden=demo||portal.projects.length<=1;
+ $('projectSwitch').hidden=portal.projects.length<=1;
  $('projectSelect').replaceChildren();
  portal.projects.forEach(p=>{const o=document.createElement('option');o.value=p.id;o.textContent=p.title;$('projectSelect').append(o);});
  $('supportLink').href='https://wa.me/'+(portal.supportWhatsapp||'558881734015')+'?text='+encodeURIComponent('Olá, sou cliente da Duplar e gostaria de falar sobre meu projeto.');
@@ -156,9 +155,9 @@ $('projectSelect').addEventListener('change',renderProject);
 $('sidebarToggle').addEventListener('click',()=>{const opened=sidebar.classList.toggle('is-open');$('drawerBackdrop').hidden=!opened;$('sidebarToggle').setAttribute('aria-expanded',String(opened));});
 $('drawerBackdrop').addEventListener('click',closeMenu);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu();});
-async function exit(){if(!demo){try{await request('auth/logout','POST',{});}catch{}}location.href='./';}
+async function exit(){try{await request('auth/logout','POST',{});}catch{}location.href='./';}
 $('topExit').addEventListener('click',exit);
-(async()=>{const q=new URLSearchParams(location.search);if(q.get('demo')==='1'){demo=true;portal={name:'Prévia ilustrativa',projects:[],documents:[],supportWhatsapp:'558881734015'};showDashboard();return;}
+(async()=>{
  try{const s=await request('session');if(s.admin){location.href='../equipe.html';return;}portal=await request('projects');showDashboard();}catch{}
 })();
 })();

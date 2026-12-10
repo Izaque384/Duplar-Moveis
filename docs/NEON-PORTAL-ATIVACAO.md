@@ -7,7 +7,7 @@ A prévia anterior em develop tinha seis telas e dados ilustrativos: Visão gera
 3. Meu projeto (orçamento e serviços)
 4. Atendimento WhatsApp
 
-Em \`/cliente/?demo=1\` é possível visualizar as quatro telas sem login. O modo demonstração não revela nenhum dado real e não autoriza downloads.
+A demonstração pública foi removida. As quatro telas da área do cliente exigem autenticação.
 
 ## Banco Neon
 Projeto criado exclusivamente na conta JI Sites: **Duplar Móveis** (\`royal-art-34897271\`), região \`aws-sa-east-1\`. Banco \`duplar\`, branch de desenvolvimento \`develop\` (\`br-holy-forest-b6szf287\`) com as tabelas do portal criadas. **Branch de produção ainda não migrada**, sem dados de clientes.

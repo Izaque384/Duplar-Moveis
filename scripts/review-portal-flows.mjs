@@ -124,8 +124,12 @@ async function clientFlow(browser) {
     if(path==='auth/logout'){authenticated=false;return json(route,{ok:true});}
     return json(route,{error:'nao_encontrado'},404);
   });
-  await page.goto(origin+'/cliente/');
+  const unauthorized=page.waitForResponse(res=>res.url().endsWith('/api/duplar/session')&&res.status()===401);
+  await page.goto(origin+'/cliente/?demo=1');
+  await unauthorized;
   await page.locator('#phoneForm').waitFor({state:'visible'});
+  ensure(!(await page.locator('#dashboard').isVisible()),'Legacy demo URL must not open dashboard');
+  ensure((await page.locator('.entry-disclaimer').evaluate(el=>getComputedStyle(el).textAlign))==='center','Login notice is not centered');
   await page.locator('#phone').fill('88992222222');
   await page.locator('#sendCode').click();
   await page.locator('#codeForm').waitFor({state:'visible'});
