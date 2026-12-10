@@ -70,15 +70,17 @@ jobs:
               const portfolio=await page.evaluate(()=>{
                 const section=document.querySelector('#ambientes');
                 const grid=section.querySelector('.ambientes-grid');
-                const tiles=[...grid.querySelectorAll(':scope > .portfolio-tile')];
-                const frames=[...grid.querySelectorAll('.portfolio-frame')];
+                const allTiles=[...grid.querySelectorAll(':scope > .portfolio-tile')];
+                const tiles=allTiles.filter(tile=>getComputedStyle(tile).display!=='none');
+                const frames=tiles.map(tile=>tile.querySelector('.portfolio-frame'));
                 const rects=tiles.map(tile=>tile.getBoundingClientRect());
                 const restored=grid.querySelector('[data-portfolio-restored]');
                 const restoredRect=restored?.getBoundingClientRect();
                 const columnsLeft=[...new Set(rects.map(r=>Math.round(r.left)))].sort((a,b)=>a-b);
                 const columnCounts=columnsLeft.map(x=>rects.filter(r=>Math.abs(r.left-x)<1).length);
                 return {
-                  tiles:tiles.length,frames:frames.length,
+                  totalTiles:allTiles.length,tiles:tiles.length,frames:frames.length,
+                  restoredVisible:!!restoredRect&&restoredRect.width>0&&restoredRect.height>0,
                   visible:frames.filter(f=>{const r=f.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(f).opacity==='1';}).length,
                   columns:Number(getComputedStyle(grid).columnCount),
                   unique:new Set(frames.map(f=>f.dataset.full)).size,
@@ -105,7 +107,10 @@ jobs:
                 };
               });
               const expectedColumns=cfg.width>1100?5:cfg.width>850?4:cfg.width>600?3:2;
-              if(portfolio.tiles!==15||portfolio.frames!==15||portfolio.visible!==15||portfolio.unique!==15||
+              const hideRestored=cfg.name.startsWith('mobile');
+              const expectedPhotos=hideRestored?14:15;
+              if(portfolio.totalTiles!==15||portfolio.tiles!==expectedPhotos||portfolio.frames!==expectedPhotos||
+                portfolio.visible!==expectedPhotos||portfolio.unique!==expectedPhotos||portfolio.restoredVisible===hideRestored||
                 portfolio.newPhotos!==10||portfolio.overlays!==0||portfolio.overflow||!portfolio.compact||
                 portfolio.overlap||!portfolio.proportionsMatch||!portfolio.noCrop||!portfolio.noSlides||
                 !portfolio.removedPhotos||!portfolio.restoredFits||!portfolio.restoredFull||portfolio.columns!==expectedColumns||portfolio.maxTile>320)
@@ -405,14 +410,32 @@ jobs:
                 if(await toggle.getAttribute('aria-expanded')!=='true')throw Error('mobile menu did not open');
                 await page.keyboard.press('Escape');
                 if(await toggle.getAttribute('aria-expanded')!=='false')throw Error('mobile menu did not close');
-                const selected=page.locator('.ambiente-card').nth(7);
+                const selected=page.locator('.ambiente-card:visible').nth(7);
                 const expected=await selected.locator('picture').getAttribute('data-full');
                 await selected.click();
                 if(!(await page.locator('#lightbox').isVisible()))throw Error('lightbox did not open');
                 if(await page.locator('#lbImg').getAttribute('src')!==expected)throw Error('lightbox opened wrong image');
+                for(const key of ['ArrowRight','ArrowLeft']){
+                  const visited=new Set();
+                  for(let i=0;i<14;i++){
+                    visited.add(await page.locator('#lbImg').getAttribute('src'));
+                    await page.keyboard.press(key);
+                  }
+                  if(visited.size!==14||visited.has('assets/img/projeto-06-full.jpg')||
+                    await page.locator('#lbImg').getAttribute('src')!==expected)
+                    throw Error('mobile lightbox must cycle only the 14 visible photos');
+                }
                 await page.keyboard.press('Escape');
                 await page.waitForTimeout(350);
                 if(await page.locator('#lightbox').isVisible())throw Error('lightbox did not close');
+              }
+              if(cfg.name==='desktop'){
+                await page.locator('[data-portfolio-restored]').click();
+                if(!(await page.locator('#lightbox').isVisible())||
+                  await page.locator('#lbImg').getAttribute('src')!=='assets/img/projeto-06-full.jpg')
+                  throw Error('desktop restored photo must open at full resolution');
+                await page.keyboard.press('Escape');
+                await page.waitForTimeout(350);
               }
               // Navigation should land on meaningful content rather than leave
               // a strip of the preceding hero above the next section.

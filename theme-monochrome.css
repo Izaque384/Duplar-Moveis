@@ -1530,6 +1530,10 @@ section[id] { scroll-margin-top: 0; }
 @media (max-width: 600px) {
   .ambientes .ambientes-grid { column-count: 2; --portfolio-gap: clamp(.4rem, 1.65vw, .65rem); }
 }
+/* A foto recuperada permanece no desktop e no tablet, mas não nos celulares. */
+@media (max-width: 600px), (max-width: 950px) and (max-height: 600px) and (orientation: landscape) {
+  .ambientes .portfolio-tile[data-portfolio-restored] { display: none; }
+}
 @media (prefers-reduced-motion: reduce) {
   .ambientes .portfolio-frame img { transition: none; }
 }

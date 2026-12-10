@@ -371,7 +371,12 @@ if (lightbox && cards.length) {
   let fecharTimer = null;
 
   const mostrar = i => {
+    const direction = i < atual ? -1 : 1;
     atual = (i + galleryEntries.length) % galleryEntries.length;
+    // A navegação acompanha os cartões visíveis, inclusive após girar a tela.
+    while (getComputedStyle(cards[atual]).display === 'none') {
+      atual = (atual + direction + galleryEntries.length) % galleryEntries.length;
+    }
     const frame = galleryEntries[atual];
     const legenda = frame.dataset.legenda || '';
     const img = frame.querySelector('img');
@@ -404,6 +409,12 @@ if (lightbox && cards.length) {
 
   cards.forEach((card, index) => {
     card.addEventListener('click', () => abrir(index));
+  });
+
+  window.addEventListener('resize', () => {
+    if (lightbox.classList.contains('aberto') && getComputedStyle(cards[atual]).display === 'none') {
+      mostrar(atual + 1);
+    }
   });
 
   lbFechar.addEventListener('click', fechar);

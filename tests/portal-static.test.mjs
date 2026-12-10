@@ -393,6 +393,8 @@ test('portfólio exibe as 15 fotografias em grade editorial fixa e compacta',()=
   assert.equal((section.match(/data-portfolio-restored/g)||[]).length,1,'Apenas uma foto recuperada');
   assert.ok(existsSync('assets/img/projeto-06-full.webp')&&existsSync('assets/img/projeto-06-full.jpg'),'Originais preservados');
   assert.ok(theme.includes('aspect-ratio: 4 / 5;'),'Miniatura recuperada ajustada ao espaço');
+  assert.ok(theme.includes('@media (max-width: 600px), (max-width: 950px) and (max-height: 600px) and (orientation: landscape) {\n  .ambientes .portfolio-tile[data-portfolio-restored] { display: none; }'),'Somente a foto recuperada fica oculta no celular');
+  assert.ok(script.includes("while (getComputedStyle(cards[atual]).display === 'none')"),'Lightbox ignora fotos ocultas');
   assert.ok(!section.includes('data-portfolio-tile="detalhes"'),'Bloco isolado removido');
   assert.ok(!script.includes('delay: 4700 + index * 300,'),'Sem rotação automática');
   for(const overlay of ['ambiente-legenda','ambiente-nome','ambiente-ver','card-index']){
