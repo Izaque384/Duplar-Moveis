@@ -702,10 +702,13 @@ h3 { font-size: clamp(1.2rem, 1.8vw, 1.5rem); }
 .depoimento-grid {
   display: grid;
   grid-template-columns: minmax(0, .88fr) minmax(0, 1.12fr);
+  min-height: 100vh;
+  min-height: 100svh;
   align-items: center;
+  align-content: center;
   gap: clamp(2.75rem, 7.5vw, 8rem);
-  padding-top: clamp(5.5rem, 10vw, 9rem);
-  padding-bottom: clamp(5.5rem, 10vw, 9rem);
+  padding-top: clamp(5.5rem, 10vh, 7rem);
+  padding-bottom: clamp(2.5rem, 5vh, 4rem);
 }
 .depoimento-intro { max-width: 510px; min-width: 0; }
 .depoimento-intro .eyebrow {
@@ -713,41 +716,14 @@ h3 { font-size: clamp(1.2rem, 1.8vw, 1.5rem); }
   color: var(--silver);
 }
 .depoimento-intro h2 {
-  font-size: clamp(2.9rem, 4.5vw, 5.2rem);
+  font-size: clamp(2.65rem, 4.1vw, 4.7rem);
   font-weight: 400;
-  line-height: 1.11;
-  letter-spacing: -.044em;
-  margin: 0 0 clamp(1.75rem, 3.5vw, 2.8rem);
-  max-width: 12ch;
+  line-height: 1.13;
+  letter-spacing: -.035em;
+  margin: 0;
+  max-width: 13ch;
+  text-wrap: balance;
   color: var(--cream-text);
-}
-.depoimento-intro h2 em {
-  font-weight: 350;
-  font-style: italic;
-  color: var(--silver);
-}
-.depoimento-descricao {
-  max-width: 420px;
-  color: var(--text-muted);
-  font-family: var(--font-body);
-  font-size: clamp(.94rem, 1.15vw, 1.06rem);
-  line-height: 1.9;
-}
-.depoimento-intro-rodape {
-  display: flex;
-  align-items: center;
-  gap: 1.15rem;
-  margin-top: clamp(2rem, 4.5vw, 3.6rem);
-  font-family: var(--font-mono);
-  font-size: .62rem;
-  letter-spacing: .15em;
-  color: var(--silver);
-}
-.depoimento-linha {
-  width: 44px;
-  height: 1px;
-  flex: 0 0 auto;
-  background: var(--hairline-bright);
 }
 .depoimento-card {
   width: 100%;
@@ -855,24 +831,20 @@ h3 { font-size: clamp(1.2rem, 1.8vw, 1.5rem); }
   .depoimento-grid {
     grid-template-columns: minmax(0, 1fr);
     gap: clamp(2rem, 6vw, 3.4rem);
-    padding-top: clamp(4.4rem, 12vw, 6.4rem);
-    padding-bottom: clamp(4.4rem, 12vw, 6.4rem);
+    padding-top: clamp(5.5rem, 11vh, 7rem);
+    padding-bottom: clamp(2rem, 4vh, 3rem);
   }
   .depoimento-intro { max-width: 610px; }
   .depoimento-intro h2 {
     font-size: clamp(2.5rem, 7vw, 4rem);
     max-width: 14ch;
-    margin-bottom: 1.5rem;
+    margin-bottom: 0;
   }
-  .depoimento-descricao { max-width: 560px; }
-  .depoimento-intro-rodape { margin-top: 1.8rem; }
   .depoimento-card { max-width: 690px; }
 }
 @media (max-width: 480px) {
   .depoimento-grid { gap: 2rem; }
   .depoimento-intro h2 { font-size: clamp(2.45rem, 9vw, 3.35rem); }
-  .depoimento-descricao { font-size: .93rem; line-height: 1.8; }
-  .depoimento-intro-rodape { font-size: .56rem; }
   .depoimento-card { padding: clamp(1.35rem, 5vw, 1.85rem); }
   .depoimento-plataforma { font-size: .57rem; letter-spacing: .09em; }
   .depoimento-citacao p { font-size: .9rem; line-height: 1.75; }
@@ -1683,12 +1655,12 @@ section[id] { scroll-margin-top: 0; }
 
   /* Mantém o depoimento completo com tipografia proporcional. */
   .depoimento-grid {
-    gap: 1.6rem;
-    padding-top: clamp(3.7rem, 10vw, 5rem);
-    padding-bottom: clamp(3.7rem, 10vw, 5rem);
+    gap: 1.3rem;
+    padding-top: 5.25rem;
+    padding-bottom: 1.75rem;
   }
-  .depoimento-intro h2 { font-size: clamp(2.15rem, 8vw, 2.95rem); max-width: 18ch; }
-  .depoimento-descricao { font-size: .9rem; line-height: 1.65; }
+  .depoimento-intro .eyebrow { margin-bottom: .8rem; }
+  .depoimento-intro h2 { font-size: clamp(1.85rem, 7vw, 2.6rem); max-width: 18ch; }
   .depoimento-card { padding: clamp(1.25rem, 4.6vw, 1.8rem); }
   .depoimento-citacao p { font-size: .9rem; line-height: 1.67; }
 

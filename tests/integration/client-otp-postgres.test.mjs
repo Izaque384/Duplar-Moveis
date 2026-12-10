@@ -122,6 +122,34 @@ test('OTP concurrency and invalidation against PostgreSQL', { skip: !url }, asyn
       for (let i = 0; i < 5; i++) assert.equal((await verify(p, wrong)).status, 401);
       assert.equal((await verify(p, correct)).status, 401);
     });
+    await t.test('two authenticated customers cannot list or download each others private documents', async () => {
+      const first = await customer(), second = await customer();
+      const clients = await Promise.all([first, second].map(async p => {
+        const { rows } = await setup.query('SELECT id FROM portal_clients WHERE phone=$1', [p]);
+        const project = (await setup.query('INSERT INTO portal_projects (client_id,title) VALUES ($1,$2) RETURNING id', [rows[0].id, 'Synthetic project'])).rows[0].id;
+        const document = (await setup.query("INSERT INTO portal_documents (project_id,kind,filename,storage_key) VALUES ($1,'contract',$2,$3) RETURNING id", [project,'synthetic.pdf','ci-only-'+randomUUID()])).rows[0].id;
+        assert.equal((await ask(p, 'isolation-'+p)).status, 200);
+        const session = await verify(p, last(p).code);
+        assert.equal(session.status, 200);
+        const cookie = session.headers.get('set-cookie').split(';')[0];
+        return {project,document,cookie};
+      }));
+      const get = (route, cookie) => handler(new Request('https://example.invalid/api/duplar/'+route, {
+        headers: cookie ? {cookie} : {}
+      }), {ip:'isolation-ci'});
+      for (const [own, other] of [[clients[0],clients[1]],[clients[1],clients[0]]]) {
+        const listing = await get('projects',own.cookie);
+        assert.equal(listing.status,200);
+        const body = await listing.json();
+        assert.deepEqual(body.projects.map(p=>p.id),[own.project]);
+        assert.deepEqual(body.documents.map(d=>d.id),[own.document]);
+        const denied = await get('document/'+other.document,own.cookie);
+        assert.equal(denied.status,404);
+        assert.deepEqual(await denied.json(),{error:'nao_encontrado'});
+        assert.equal((await get('admin/clients',own.cookie)).status,403);
+      }
+      assert.equal((await get('document/'+clients[0].document)).status,401);
+    });
     await t.test('legacy consumed latest OTP does not revive older row', async () => {
       const p = await customer();
       const id = randomUUID();
