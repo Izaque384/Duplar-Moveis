@@ -349,22 +349,22 @@ test('todos os formulários assíncronos guardam a referência antes de await',(
  assert.ok(admin.includes('buttonBusy(form,false)'));
 });
 
-test('portfólio exibe as 14 fotografias em grade editorial fixa e compacta',()=>{
+test('portfólio exibe as 15 fotografias em grade editorial fixa e compacta',()=>{
   const html=readFileSync('index.html','utf8');
   const script=readFileSync('script.js','utf8');
   const base=readFileSync('styles.css','utf8');
   const theme=readFileSync('theme-monochrome.css','utf8');
   const section=html.slice(html.indexOf('<div class="ambientes-grid" id="galeria">'),html.indexOf('<div class="gallery-cta-center">'));
-  assert.equal((section.match(/<button class="ambiente-card portfolio-tile/g)||[]).length,14,'Uma fotografia por botão');
-  assert.equal((section.match(/class="portfolio-frame/g)||[]).length,14,'Quatro fotos originais e dez novas');
+  assert.equal((section.match(/<button class="ambiente-card portfolio-tile/g)||[]).length,15,'Uma fotografia por botão');
+  assert.equal((section.match(/class="portfolio-frame/g)||[]).length,15,'Cinco fotos originais e dez novas');
   assert.equal((section.match(/class="portfolio-frame is-active"/g)||[]).length,0,'Nenhum slide ativo ou oculto');
-  assert.equal((section.match(/data-full=/g)||[]).length,14,'Todas podem ser ampliadas');
-  assert.equal((section.match(/data-legenda=/g)||[]).length,14,'Legendas apenas no lightbox');
+  assert.equal((section.match(/data-full=/g)||[]).length,15,'Todas podem ser ampliadas');
+  assert.equal((section.match(/data-legenda=/g)||[]).length,15,'Legendas apenas no lightbox');
   assert.equal((section.match(/data-portfolio-tile=/g)||[]).length,0);
   const photos=[...section.matchAll(/<button class="ambiente-card portfolio-tile"[^>]*>([\s\S]*?)<\/button>/g)];
-  assert.equal(photos.length,14);
+  assert.equal(photos.length,15);
   assert.ok(photos.every(p=>(p[1].match(/<picture /g)||[]).length===1));
-  assert.equal(new Set([...section.matchAll(/data-full="([^"]+)"/g)].map(m=>m[1])).size,14);
+  assert.equal(new Set([...section.matchAll(/data-full="([^"]+)"/g)].map(m=>m[1])).size,15);
   assert.ok(!section.includes('aria-hidden="true"'),'Fotos não ocultas');
   const filenames=["cozinha-fendi","area-gourmet-tijolinho","cozinha-pendentes-ripado","escritorio-painel-led","sala-painel-iluminado","quarto-cabeceira-ripada","quarto-penteadeira","cozinha-nichos-led","quarto-infantil-ripado","cozinha-bancada-iluminada"];
   for(const name of filenames){
@@ -389,7 +389,10 @@ test('portfólio exibe as 14 fotografias em grade editorial fixa e compacta',()=
   assert.ok(theme.includes('max-width: 1200px;'),'Grade compacta');
   assert.ok(theme.includes('break-inside: avoid;'),'Fotos inteiras na composição masonry');
   assert.ok(!script.includes('const syncAspect = (state, frame) =>'),'Sem alternância dinâmica');
-  assert.ok(!section.includes('projeto-06-full.jpg'),'Foto do escritório branco retirada da galeria');
+  assert.ok(section.includes('projeto-06-full.jpg'),'Foto do escritório branco recuperada');
+  assert.equal((section.match(/data-portfolio-restored/g)||[]).length,1,'Apenas uma foto recuperada');
+  assert.ok(existsSync('assets/img/projeto-06-full.webp')&&existsSync('assets/img/projeto-06-full.jpg'),'Originais preservados');
+  assert.ok(theme.includes('aspect-ratio: 4 / 5;'),'Miniatura recuperada ajustada ao espaço');
   assert.ok(!section.includes('data-portfolio-tile="detalhes"'),'Bloco isolado removido');
   assert.ok(!script.includes('delay: 4700 + index * 300,'),'Sem rotação automática');
   for(const overlay of ['ambiente-legenda','ambiente-nome','ambiente-ver','card-index']){

@@ -73,6 +73,10 @@ jobs:
                 const tiles=[...grid.querySelectorAll(':scope > .portfolio-tile')];
                 const frames=[...grid.querySelectorAll('.portfolio-frame')];
                 const rects=tiles.map(tile=>tile.getBoundingClientRect());
+                const restored=grid.querySelector('[data-portfolio-restored]');
+                const restoredRect=restored?.getBoundingClientRect();
+                const columnsLeft=[...new Set(rects.map(r=>Math.round(r.left)))].sort((a,b)=>a-b);
+                const columnCounts=columnsLeft.map(x=>rects.filter(r=>Math.abs(r.left-x)<1).length);
                 return {
                   tiles:tiles.length,frames:frames.length,
                   visible:frames.filter(f=>{const r=f.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(f).opacity==='1';}).length,
@@ -87,18 +91,24 @@ jobs:
                   proportionsMatch:tiles.every(tile=>{
                     const img=tile.querySelector('img');
                     const r=tile.getBoundingClientRect();
-                    return Math.abs(r.width/r.height-img.naturalWidth/img.naturalHeight)<.025;
+                    const expected=tile.hasAttribute('data-portfolio-restored')&&innerWidth>1100?4/5:img.naturalWidth/img.naturalHeight;
+                    return Math.abs(r.width/r.height-expected)<.025;
                   }),
-                  noCrop:frames.every(frame=>getComputedStyle(frame.querySelector('img')).objectFit==='contain'),
+                  noCrop:frames.every(frame=>getComputedStyle(frame.querySelector('img')).objectFit===(frame.closest('[data-portfolio-restored]')&&innerWidth>1100?'cover':'contain')),
+                  restoredFits:!!restoredRect&&(
+                    innerWidth<=1100||(columnCounts.length===5&&columnCounts.every(n=>n===3)&&
+                    Math.abs(restoredRect.left-columnsLeft[3])<1&&
+                    Math.max(...rects.map(r=>r.bottom))-restoredRect.bottom<30)),
+                  restoredFull:restored?.querySelector('picture')?.dataset.full==='assets/img/projeto-06-full.jpg',
                   noSlides:!grid.querySelector('.is-active,.portfolio-column,.portfolio-columns,[data-portfolio-tile]'),
-                  removedPhotos:!frames.some(f=>/cozinha-planejada-full|projeto-06/.test(f.dataset.full||''))
+                  removedPhotos:!frames.some(f=>/cozinha-planejada-full/.test(f.dataset.full||''))
                 };
               });
               const expectedColumns=cfg.width>1100?5:cfg.width>850?4:cfg.width>600?3:2;
-              if(portfolio.tiles!==14||portfolio.frames!==14||portfolio.visible!==14||portfolio.unique!==14||
+              if(portfolio.tiles!==15||portfolio.frames!==15||portfolio.visible!==15||portfolio.unique!==15||
                 portfolio.newPhotos!==10||portfolio.overlays!==0||portfolio.overflow||!portfolio.compact||
                 portfolio.overlap||!portfolio.proportionsMatch||!portfolio.noCrop||!portfolio.noSlides||
-                !portfolio.removedPhotos||portfolio.columns!==expectedColumns||portfolio.maxTile>320)
+                !portfolio.removedPhotos||!portfolio.restoredFits||!portfolio.restoredFull||portfolio.columns!==expectedColumns||portfolio.maxTile>320)
                 throw Error(cfg.name+' static portfolio issue: '+JSON.stringify(portfolio));
               console.log('PASS compact static portfolio '+cfg.name+' '+JSON.stringify(portfolio));
               const galleryCta=await page.evaluate(()=>{
