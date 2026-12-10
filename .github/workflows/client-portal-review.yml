@@ -8,7 +8,7 @@ on:
       - .github/workflows/client-portal-review.yml
       - netlify/functions/duplar-portal.mjs
   pull_request:
-    branches: [develop]
+    branches: [develop, main]
     paths:
       - cliente/**
       - .github/workflows/client-portal-review.yml
@@ -56,10 +56,29 @@ jobs:
               const errors=[];
               page.on('pageerror',e=>errors.push(e.message));
               await page.emulateMedia({reducedMotion:'reduce'});
+              let authenticated=false;
+              let sessionChecks=0;
+              await page.route('**/api/duplar/**',async route=>{
+                const path=new URL(route.request().url()).pathname.replace('/api/duplar/','');
+                if(path==='session')sessionChecks++;
+                if(path==='auth/logout')authenticated=false;
+                const status=path==='session'&&!authenticated?401:200;
+                const body=path==='session'?{authenticated,admin:false,name:'Cliente de teste'}:
+                  path==='projects'&&authenticated?{name:'Cliente de teste',projects:[],documents:[],supportWhatsapp:'558881734015'}:{ok:true};
+                await route.fulfill({status,contentType:'application/json',body:JSON.stringify(body)});
+              });
+              const denied=page.waitForResponse(res=>res.url().includes('/api/duplar/session')&&res.status()===401);
               await page.goto('http://127.0.0.1:4173/cliente/?demo=1',{waitUntil:'domcontentloaded'});
+              await denied;
+              await page.locator('#entryScreen').waitFor({state:'visible'});
+              if(sessionChecks<1||await page.locator('#dashboard').isVisible())throw Error(size.label+': old demo URL bypassed authentication');
+              if(await page.locator('a[href*="demo=1"]').count())throw Error(size.label+': demo link remains');
+              if(await page.locator('.entry-disclaimer').evaluate(el=>getComputedStyle(el).textAlign)!=='center')throw Error(size.label+': login notice not centered');
+              authenticated=true;
+              await page.goto('http://127.0.0.1:4173/cliente/',{waitUntil:'domcontentloaded'});
               await page.locator('#dashboard').waitFor({state:'visible'});
-              if(await page.locator('#entryScreen').isVisible())throw Error(size.label+': demo entry still visible');
-              if((await page.locator('#clientProfileName').textContent()).trim()!=='Visitante')throw Error(size.label+': demo profile must be anonymous');
+              if(await page.locator('#entryScreen').isVisible())throw Error(size.label+': entry still visible');
+              if((await page.locator('#clientProfileName').textContent()).trim()!=='Cliente de teste')throw Error(size.label+': authenticated profile missing');
               if(await page.locator('.portal-view').count()!==4)throw Error(size.label+': expected four areas');
               for(const key of views){
                 if(size.width<=1080){
@@ -79,8 +98,8 @@ jobs:
                 }
                 await page.screenshot({path:'portal-review/'+size.label+'-'+key+'.png',fullPage:true,animations:'disabled'});
               }
-              if((await page.locator('#contractsCount').textContent()).trim()!=='0')throw Error(size.label+': demo should have no actual documents');
-              if(await page.locator('.client-download-action').count()!==0)throw Error(size.label+': demo exposed document download');
+              if((await page.locator('#contractsCount').textContent()).trim()!=='0')throw Error(size.label+': empty authenticated account should have no documents');
+              if(await page.locator('.client-download-action').count()!==0)throw Error(size.label+': empty authenticated account exposed document download');
               const destination=await page.locator('#supportLink').getAttribute('href');
               if(!destination.startsWith('https://wa.me/'))throw Error(size.label+': support WhatsApp not configured as a link');
               await page.locator('#topExit').click();

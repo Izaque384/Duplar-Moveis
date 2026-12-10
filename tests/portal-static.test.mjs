@@ -183,7 +183,7 @@ test('interior do portal sem avisos e blocos de demonstração redundantes',()=>
 });
 
 
-test('rodapé lateral identifica cliente real ou visitante em demonstração sem inventar dados',()=>{
+test('rodapé lateral identifica cliente autenticado sem inventar dados',()=>{
  const html=readFileSync('cliente/index.html','utf8');
  const js=readFileSync('cliente/app.js','utf8');
  const css=readFileSync('cliente/styles.css','utf8');
@@ -194,10 +194,10 @@ test('rodapé lateral identifica cliente real ou visitante em demonstração sem
    assert.ok(js.includes("$('"+id+"')"));
  }
  assert.ok(sidebar.indexOf('sidebar-client-profile')>sidebar.indexOf('</nav>'));
- assert.ok(js.includes("const name = demo ? 'Visitante'"));
+ assert.ok(js.includes("const name = typeof portal.name === 'string'"));
  assert.ok(js.includes("portal.name.trim()"));
  assert.ok(js.includes("renderClientProfile();"));
- assert.ok(js.includes("demo ? 'Prévia ilustrativa' : 'Cliente Duplar'"));
+ assert.ok(js.includes("clientProfileLabel').textContent = 'Cliente Duplar'"));
  assert.ok(css.includes('margin-top: auto;'));
  assert.ok(css.includes('text-overflow: ellipsis;'));
  assert.deepEqual([...html.matchAll(/class="portal-view" data-panel="([^"]+)"/g)].map(m=>m[1]),['contratos','notas','projeto','atendimento']);
@@ -235,7 +235,7 @@ test('downloads protegidos, contadores dinâmicos e ações rápidas funcionam p
  assert.ok(js.includes("data-client-goto"));
  assert.ok(js.includes("button.addEventListener('click',()=>setView(button.dataset.clientGoto))"));
  assert.ok(js.includes("portal.projects.length<=1"));
- assert.ok(js.includes("demo||!projectId?[]"));
+ assert.ok(js.includes("!projectId?[]"));
  for(const match of js.matchAll(/\$\('([^']+)'\)/g)){
   assert.ok(ids.has(match[1]),'ID referenciado pelo JS: '+match[1]);
  }
@@ -474,4 +474,15 @@ test('hero pausa fora da tela e preserva o fallback de movimento reduzido',()=>{
   assert.ok(hero.includes("video.removeAttribute('src')"));
   assert.ok(hero.includes('connection?.saveData'));
   assert.ok(hero.includes('reduced.matches'));
+});
+
+
+test('entrada do cliente sem demonstração e com aviso centralizado',()=>{
+  const html=readFileSync('cliente/index.html','utf8');
+  const js=readFileSync('cliente/app.js','utf8');
+  const css=readFileSync('cliente/styles.css','utf8');
+  assert.ok(!html.includes('demo=1')&&!html.includes('demo-preview-link'));
+  assert.ok(!/\bdemo\b/.test(js),'Nenhuma rota ilustrativa no código do cliente');
+  assert.match(html,/<p class="entry-disclaimer">Somente números previamente cadastrados pela Duplar recebem acesso\. O código expira após cinco minutos\.<\/p>/);
+  assert.match(css,/\.entry-disclaimer\{[^}]*text-align:center/);
 });
