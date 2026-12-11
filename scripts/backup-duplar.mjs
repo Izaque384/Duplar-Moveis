@@ -47,7 +47,7 @@ try{
   const stamp=new Date().toISOString().replace(/[:.]/g,'-'),manifestKey=prefix+'manifests/'+stamp+'.enc';
   const dumpKey=prefix+'database/'+stamp+'.enc';
   // pg_dump 18 is compatible with the current Neon PostgreSQL 18 project.
-  const dump=execFileSync('docker',['run','--rm','--network','host','-e','PGDATABASE','postgres:18','pg_dump','--format=custom','--no-owner','--no-privileges','--snapshot='+snap],{env:{...e,PGDATABASE:dbUrl},maxBuffer:limit,stdio:['ignore','pipe','pipe']});
+  const dump=execFileSync('docker',['run','--rm','--network','host','-e','PGDATABASE','postgres:18','pg_dump','--format=custom','--no-owner','--no-privileges','--snapshot='+snap],{env:{...e,PGDATABASE:dbUrl},maxBuffer:limit,stdio:['ignore','pipe','pipe'],timeout:300000});
   await db.query('COMMIT');await db.end();db=null;
   const pending=new Map([[dumpKey,encrypt(key,dumpKey,dump)]]);
   const store=getStore({name:environment==='production'?'duplar-private-production':'duplar-private-develop',siteID:need('NETLIFY_SITE_ID'),token:need('NETLIFY_BLOBS_TOKEN'),consistency:'strong'});

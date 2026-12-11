@@ -16,7 +16,13 @@ export function decrypt(key,objectKey,data){
  return Buffer.concat([cipher.update(data.subarray(35)),cipher.final()]);
 }
 export const INTERVAL_MS=5*24*60*60*1000;
-export function due(latest,now=Date.now()){return !latest||now-Date.parse(latest)>=INTERVAL_MS;}
+// Count UTC calendar days, not seconds, so a few minutes of CI delay do not turn 5 days into 6.
+export function due(latest,now=Date.now()){
+ if(!latest)return true;
+ const last=Date.parse(latest);if(!Number.isFinite(last)||last>now)throw Error('Invalid snapshot timestamp');
+ const day=24*60*60*1000;
+ return Math.floor(now/day)-Math.floor(last/day)>=5;
+}
 export function requireBudget(existing,extra,limit){
  if(!Number.isSafeInteger(limit)||limit<=0||limit>100000000||existing+extra>limit)throw Error('Backup budget exceeded; previous snapshots preserved');
 }

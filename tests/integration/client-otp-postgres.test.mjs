@@ -22,10 +22,20 @@ test('OTP concurrency and invalidation against PostgreSQL', { skip: !url }, asyn
   scoped.searchParams.set('options', '-c search_path=' + schema + ',public');
   process.env.DATABASE_URL = scoped.toString();
   const setup = new pg.Pool({ connectionString: scoped.toString() });
+  process.env.ADMIN_EMAIL_SECRET = 'synthetic-admin-email-secret-for-ci';
+  process.env.ADMIN_RESEND_API_KEY = 'synthetic-resend-test-key';
+  process.env.ADMIN_EMAIL_FROM = 'test@example.invalid';
+  process.env.PORTAL_ADMIN_SETUP_TOKEN = 'synthetic-bootstrap-secret-only-for-ci';
   const originalFetch = globalThis.fetch;
+  const emails=[];
   const sent = [];
   const failedPhones = new Set();
   globalThis.fetch = async (endpoint, opts) => {
+    if(endpoint==='https://api.resend.com/emails'){
+      const body=JSON.parse(opts.body);
+      emails.push({email:body.to[0],code:body.text.match(/\b\d{8}\b/)[0]});
+      return new Response(JSON.stringify({id:'synthetic-email'}),{status:200});
+    }
     assert.equal(endpoint, 'https://crm2.pazi.com.br/api/v1/uazapi/send-message');
     const body = JSON.parse(opts.body);
     const item = { phone: body.to, code: body.text.match(/\b\d{6}\b/)[0], id: opts.headers['Idempotency-Key'] };
@@ -61,6 +71,47 @@ test('OTP concurrency and invalidation against PostgreSQL', { skip: !url }, asyn
         await setup.query('UPDATE portal_otps SET code_hash=$1 WHERE id=$2', [hash, old.id]);
       }
     };
+    await t.test('admin MFA and reset require the correct email code, expire, revoke sessions and reject replay', async()=>{
+      const email='owner@example.invalid',password='LongPasswordForTest123',newPassword='NewLongPasswordForTest123';
+      const admin=(route,body,ip='admin-ci')=>handler(new Request('https://example.invalid/api/duplar/admin-auth/'+route,{
+        method:'POST',headers:{'content-type':'application/json','x-duplar-request':'1'},body:JSON.stringify(body)
+      }),{ip});
+      const session=cookie=>handler(new Request('https://example.invalid/api/duplar/session',{headers:cookie?{cookie}:{}}),{ip:'session-ci'});
+      assert.equal((await admin('bootstrap',{email,name:'CI owner',password,setupToken:process.env.PORTAL_ADMIN_SETUP_TOKEN})).status,201);
+      assert.equal((await admin('login',{email,password:'incorrect-password'})).status,401);
+      const login=await admin('login',{email,password});
+      assert.equal(login.status,200);assert.equal(login.headers.get('set-cookie'),null);
+      const body=await login.json();assert.equal(body.requiresEmailCode,true);
+      assert.equal((await session()).status,401);
+      const code=emails.at(-1).code;
+      const wrong=String((Number(code)+1)%100000000).padStart(8,'0');
+      assert.equal((await admin('verify-email',{challenge:body.challenge,code:wrong})).status,401);
+      const responses=await Promise.all([admin('verify-email',{challenge:body.challenge,code}),admin('verify-email',{challenge:body.challenge,code})]);
+      assert.equal(responses.filter(r=>r.status===200).length,1);
+      assert.equal(responses.filter(r=>r.status===401).length,1);
+      const cookie=responses.find(r=>r.status===200).headers.get('set-cookie').split(';')[0];
+      assert.equal((await session(cookie)).status,200);
+      const reset=await admin('reset-request',{email});assert.equal(reset.status,200);
+      const resetBody=await reset.json(),resetCode=emails.at(-1).code;
+      assert.equal((await admin('verify-email',{challenge:resetBody.challenge,code:resetCode})).status,401);
+      const changed=await admin('reset-confirm',{challenge:resetBody.challenge,code:resetCode,newPassword});
+      assert.equal(changed.status,200);assert.match(changed.headers.get('set-cookie'),/Max-Age=0/);
+      assert.equal((await session(cookie)).status,401);
+      assert.equal((await admin('reset-confirm',{challenge:resetBody.challenge,code:resetCode,newPassword})).status,401);
+      assert.equal((await admin('login',{email,password})).status,401);
+      const second=await admin('login',{email,password:newPassword});assert.equal(second.status,200);
+      const challenge=(await second.json()).challenge;
+      await setup.query("UPDATE portal_admin_email_challenges SET expires_at=now()-interval '1 second' WHERE id=$1",[challenge]);
+      assert.equal((await admin('verify-email',{challenge,code:emails.at(-1).code})).status,401);
+      const third=await admin('login',{email,password:newPassword});assert.equal(third.status,200);
+      const thirdChallenge=(await third.json()).challenge,thirdCode=emails.at(-1).code;
+      const thirdWrong=String((Number(thirdCode)+1)%100000000).padStart(8,'0');
+      for(let i=0;i<5;i++)assert.equal((await admin('verify-email',{challenge:thirdChallenge,code:thirdWrong})).status,401);
+      assert.equal((await admin('verify-email',{challenge:thirdChallenge,code:thirdCode})).status,401);
+      assert.equal((await admin('login',{email,password:newPassword})).status,429);
+      const unknown=await admin('reset-request',{email:'not-found@example.invalid'});assert.equal(unknown.status,200);assert.match((await unknown.json()).challenge,/^[a-f0-9]{64}$/);
+      assert.equal(await count('SELECT count(*) AS n FROM portal_sessions WHERE admin_id IS NOT NULL'),0);
+    });
     await t.test('old OTP never returns after latest is consumed; latest is single-use', async () => {
       const p = await customer();
       assert.equal((await ask(p, 'old-ip')).status, 200);

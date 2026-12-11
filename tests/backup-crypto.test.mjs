@@ -10,7 +10,7 @@ test('encrypted objects cannot be read without key and reject tampering or wrong
 });
 test('five day interval and fail-closed 100 MB bucket budget',()=>{
  const now=Date.parse('2026-12-11T12:00:00Z');
- assert.equal(due(new Date(now-INTERVAL_MS+1).toISOString(),now),false);
+ assert.equal(due(new Date(now-INTERVAL_MS+24*60*60*1000).toISOString(),now),false);
  assert.equal(due(new Date(now-INTERVAL_MS).toISOString(),now),true);
  assert.throws(()=>requireBudget(95000000,6000000,100000000));assert.throws(()=>requireBudget(0,0,100000001));assert.doesNotThrow(()=>requireBudget(100,100,100000000));
 });
