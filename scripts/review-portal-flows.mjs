@@ -34,7 +34,13 @@ async function adminFlow(browser) {
     requests.push(method+' '+path);
     if (path === 'session') return json(route, signedIn ? {authenticated:true, admin:true, name:'Responsável de teste', email:'teste@example.org', role:'owner'} : {authenticated:false}, signedIn ? 200 : 401);
     if (path === 'admin-auth/status') return json(route, { initialized:true });
-    if (path === 'admin-auth/login' && method === 'POST') { signedIn = true; return json(route, {ok:true}); }
+    if (path === 'admin-auth/login' && method === 'POST') return json(route, {ok:true,requiresEmailCode:true,challenge:'a'.repeat(64)});
+    if (path === 'admin-auth/verify-email' && method === 'POST') {
+      const data=JSON.parse(req.postData()||'{}');if(data.code!=='12345678')return json(route,{error:'codigo_invalido'},401);
+      signedIn=true;return json(route,{ok:true});
+    }
+    if (path === 'admin-auth/reset-request') return json(route,{ok:true,challenge:'b'.repeat(64)});
+    if (path === 'admin-auth/reset-confirm') return json(route,{ok:true});
     if (!signedIn) return json(route, {error:'nao_autorizado'}, 401);
     if (path === 'admin-auth/users') return json(route, {users:[{id:clientA,name:'Responsável de teste',email:'teste@example.org',role:'owner',active:true}]});
     if (path === 'admin/client-access-status') return json(route, {checks:{otpSecret:false,metaToken:false,phoneNumberId:false,supportPhone:true},configurationComplete:false,templateName:'duplar_codigo_acesso'});
@@ -66,6 +72,14 @@ async function adminFlow(browser) {
   await page.locator('#adminEmail').fill('teste@example.org');
   await page.locator('#adminPassword').fill('SenhaForteDeTeste123');
   await page.locator('#adminLoginForm button[type="submit"]').click();
+  await page.locator('#adminEmailForm').waitFor({state:'visible'});
+  ensure(!signedIn,'Password alone must not authenticate');
+  await page.locator('#adminEmailCode').fill('00000000');
+  await page.locator('#adminEmailForm button[type="submit"]').click();
+  await page.waitForFunction(()=>document.querySelector('#authMessage').textContent.includes('inválido'));
+  ensure(!signedIn,'Invalid code must not authenticate');
+  await page.locator('#adminEmailCode').fill('12345678');
+  await page.locator('#adminEmailForm button[type="submit"]').click();
   await page.locator('#staffView').waitFor({state:'visible'});
   await page.locator('[data-admin-view="clients"]').click();
   await page.locator('#clientName').fill('Cliente Teste C');

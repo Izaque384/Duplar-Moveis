@@ -31,6 +31,25 @@
         <label for="adminEmail">E-mail</label><input id="adminEmail" type="email" autocomplete="username" required maxlength="254">
         <label for="adminPassword">Senha</label><input id="adminPassword" type="password" autocomplete="current-password" required>
         <button type="submit" class="primary-button">Entrar na administração</button>
+        <button type="button" class="text-button" id="forgotPassword">Esqueci minha senha</button>
+      </form>
+      <form id="adminEmailForm" hidden>
+        <span class="overline">VERIFICAÇÃO DE SEGURANÇA</span><h2>Confirme seu acesso</h2>
+        <p>Informe o código de oito dígitos enviado ao seu e-mail.</p>
+        <label for="adminEmailCode">Código</label><input id="adminEmailCode" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{8}" maxlength="8" required>
+        <button type="submit" class="primary-button">Confirmar código</button><button type="button" class="text-button" data-back-login>Voltar ao login</button>
+      </form>
+      <form id="adminResetRequestForm" hidden>
+        <span class="overline">RECUPERAÇÃO DE CONTA</span><h2>Recuperar senha</h2>
+        <label for="resetEmail">E-mail cadastrado</label><input id="resetEmail" type="email" autocomplete="username" required maxlength="254">
+        <button type="submit" class="primary-button">Solicitar código</button><button type="button" class="text-button" data-back-login>Voltar ao login</button>
+      </form>
+      <form id="adminResetConfirmForm" hidden>
+        <span class="overline">RECUPERAÇÃO DE CONTA</span><h2>Definir nova senha</h2>
+        <label for="resetCode">Código recebido</label><input id="resetCode" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{8}" maxlength="8" required>
+        <label for="resetPassword">Nova senha</label><input id="resetPassword" type="password" minlength="12" maxlength="128" autocomplete="new-password" required>
+        <label for="resetPasswordConfirm">Confirme a senha</label><input id="resetPasswordConfirm" type="password" minlength="12" maxlength="128" autocomplete="new-password" required>
+        <button type="submit" class="primary-button">Alterar senha</button><button type="button" class="text-button" data-back-login>Voltar ao login</button>
       </form>
       <form id="adminBootstrapForm" hidden>
         <span class="overline">PRIMEIRO ACESSO</span><h2>Ativar administração</h2>

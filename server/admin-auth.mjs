@@ -1,5 +1,6 @@
 import { randomBytes, createHash, timingSafeEqual, scrypt as callbackScrypt } from 'node:crypto';
 import { promisify } from 'node:util';
+import { emailReady,emailDigest,challengeId,emailCode,codeMatches,sendAdminCode } from './admin-email.mjs';
 const scrypt = promisify(callbackScrypt);
 const PARAMS = { N: 131072, r: 8, p: 1, maxmem: 256 * 1024 * 1024 };
 const MAX_ADMIN_SESSION = 12 * 60 * 60;
@@ -37,6 +38,33 @@ async function verifyPassword(password,stored) {
 }
 async function audit(db,actor,action,subject,ip) {
   await db.pool.query('INSERT INTO portal_admin_audit(actor_id,action,subject,requester_ip) VALUES($1,$2,$3,$4)',[actor,action,subject,String(ip||'').slice(0,100)]);
+}
+// Serialize email issuance by IP and account hash; all counters are server-side.
+async function issueChallenge(db,env,email,ip,purpose,admin) {
+ const id=challengeId(),code=emailCode();
+ const emailHash=emailDigest(env,'email:'+email),ipHash=emailDigest(env,'ip:'+ip);
+ const conn=await db.pool.connect();
+ let permitted=false;
+ try {
+  await conn.query('BEGIN');
+  await conn.query('SELECT pg_advisory_xact_lock(72001,hashtext($1))',[ipHash]);
+  await conn.query('SELECT pg_advisory_xact_lock(72002,hashtext($1))',[emailHash]);
+  const count=await conn.query("SELECT count(*) FILTER(WHERE email_hash=$1 AND purpose=$3) AS account,count(*) FILTER(WHERE ip_hash=$2) AS ip FROM portal_admin_email_requests WHERE created_at>now()-interval '15 minutes' AND (email_hash=$1 OR ip_hash=$2)",[emailHash,ipHash,purpose]);
+  permitted=Number(count.rows[0].account)<3&&Number(count.rows[0].ip)<10;
+  if(permitted){
+   await conn.query('INSERT INTO portal_admin_email_requests(email_hash,ip_hash,purpose) VALUES($1,$2,$3)',[emailHash,ipHash,purpose]);
+   if(admin?.active){
+    await conn.query("UPDATE portal_admin_email_challenges SET used_at=now() WHERE admin_id=$1 AND purpose=$2 AND used_at IS NULL",[admin.id,purpose]);
+    await conn.query("INSERT INTO portal_admin_email_challenges(id,admin_id,purpose,code_hash,password_changed_at,expires_at) VALUES($1,$2,$3,$4,$5,now()+interval '10 minutes')",[id,admin.id,purpose,emailDigest(env,purpose+':'+id+':'+code),admin.password_changed_at]);
+   }
+  }
+  await conn.query('COMMIT');
+ }catch(err){await conn.query('ROLLBACK');throw err;}finally{conn.release();}
+ if(permitted&&admin?.active){
+  try{await sendAdminCode(env,admin.email,code,purpose);}
+  catch(err){await db.pool.query('UPDATE portal_admin_email_challenges SET used_at=now() WHERE id=$1',[id]);if(purpose==='login')throw err;}
+ }
+ return {id,permitted};
 }
 export async function handleAdminAuth({req,context,db,route,user,helpers}) {
   const {response,jsonBody,cookieToken,sessionCookie,clearCookie,sha,env} = helpers;
@@ -76,18 +104,61 @@ export async function handleAdminAuth({req,context,db,route,user,helpers}) {
     const lock=await db.pool.query(
       "SELECT (SELECT COUNT(*) FROM portal_admin_login_attempts WHERE email=$1 AND NOT success AND created_at>now()-interval '15 minutes') AS by_email,(SELECT COUNT(*) FROM portal_admin_login_attempts WHERE requester_ip=$2 AND NOT success AND created_at>now()-interval '15 minutes') AS by_ip",[email,ip]);
     if(Number(lock.rows[0].by_email)>=5||Number(lock.rows[0].by_ip)>=20)return response({error:'acesso_temporariamente_bloqueado'},429);
-    const result=await db.pool.query('SELECT id,name,email,password_hash,active,role FROM portal_admin_users WHERE email=$1 LIMIT 1',[email]);
+    const result=await db.pool.query('SELECT id,name,email,password_hash,active,role,password_changed_at FROM portal_admin_users WHERE email=$1 LIMIT 1',[email]);
     const admin=result.rows[0];
     const valid=await verifyPassword(password,admin?.password_hash);
     if(!admin||!admin.active||!valid) {
       await db.pool.query('INSERT INTO portal_admin_login_attempts(email,requester_ip,success) VALUES($1,$2,false)',[email,ip]);
       return response({error:GENERIC_LOGIN_ERROR},401);
     }
-    await db.pool.query('INSERT INTO portal_admin_login_attempts(email,requester_ip,success) VALUES($1,$2,true)',[email,ip]);
-    const token=randomBytes(32).toString('hex');
-    await db.pool.query("INSERT INTO portal_sessions(token_hash,phone,client_id,is_admin,admin_id,expires_at) VALUES($1,NULL,NULL,true,$2,now()+interval '12 hours')",[sha(token),admin.id]);
-    await audit(db,admin.id,'login',email,ip);
-    return response({ok:true,admin:true,name:admin.name,role:admin.role},200,{'Set-Cookie':sessionCookie(token,req,MAX_ADMIN_SESSION)});
+    if(!emailReady(env))return response({error:'email_nao_configurado'},503);
+    try{
+      const issued=await issueChallenge(db,env,email,ip,'login',admin);
+      if(!issued.permitted)return response({error:'acesso_temporariamente_bloqueado'},429);
+      return response({ok:true,requiresEmailCode:true,challenge:issued.id});
+    }catch{return response({error:'email_indisponivel'},503);}
+  }
+  if(route==='admin-auth/reset-request' && method==='POST') {
+    if(!emailReady(env))return response({error:'email_nao_configurado'},503);
+    const email=normalizeEmail(data.email);
+    if(!email)return response({error:'dados_invalidos'},400);
+    const r=await db.pool.query('SELECT id,email,active,password_changed_at FROM portal_admin_users WHERE email=$1',[email]);
+    // Generic response even for absent/inactive accounts or throttled requests.
+    const issued=await issueChallenge(db,env,email,ip,'reset',r.rows[0]);
+    return response({ok:true,challenge:issued.id});
+  }
+  if((route==='admin-auth/verify-email'||route==='admin-auth/reset-confirm')&&method==='POST'){
+    if(!emailReady(env))return response({error:'email_nao_configurado'},503);
+    const purpose=route==='admin-auth/verify-email'?'login':'reset';
+    if(!/^[a-f0-9]{64}$/.test(data.challenge||'')||typeof data.code!=='string'||!/^\d{8}$/.test(data.code))return response({error:'codigo_invalido'},401);
+    if(purpose==='reset'&&!validPassword(data.newPassword))return response({error:'senha_fraca'},400);
+    const conn=await db.pool.connect();
+    try{
+      await conn.query('BEGIN');
+      const r=await conn.query("SELECT c.*,a.name,a.email,a.role,a.active,a.password_changed_at AS current_password_changed_at FROM portal_admin_email_challenges c JOIN portal_admin_users a ON a.id=c.admin_id WHERE c.id=$1 AND c.purpose=$2 AND c.used_at IS NULL AND c.expires_at>now() AND c.attempts<5 AND c.password_changed_at=a.password_changed_at FOR UPDATE OF c,a",[data.challenge,purpose]);
+      const c=r.rows[0];
+      if(!c||!c.active){await conn.query('ROLLBACK');return response({error:'codigo_invalido'},401);}
+      if(!codeMatches(env,c.id,purpose,data.code,c.code_hash)){
+        await conn.query('UPDATE portal_admin_email_challenges SET attempts=attempts+1 WHERE id=$1',[c.id]);
+        await conn.query('COMMIT');return response({error:'codigo_invalido'},401);
+      }
+      await conn.query('UPDATE portal_admin_email_challenges SET used_at=now() WHERE id=$1',[c.id]);
+      if(purpose==='reset'){
+        const hashed=await hashPassword(data.newPassword);
+        await conn.query('UPDATE portal_admin_users SET password_hash=$1,password_changed_at=now() WHERE id=$2',[hashed,c.admin_id]);
+        await conn.query('DELETE FROM portal_sessions WHERE admin_id=$1',[c.admin_id]);
+        await conn.query('UPDATE portal_admin_email_challenges SET used_at=now() WHERE admin_id=$1 AND used_at IS NULL',[c.admin_id]);
+        await audit({pool:conn},c.admin_id,'reset_password',c.email,ip);
+        await conn.query('COMMIT');
+        return response({ok:true},200,{'Set-Cookie':clearCookie(req)});
+      }
+      const token=randomBytes(32).toString('hex');
+      await conn.query("INSERT INTO portal_sessions(token_hash,phone,client_id,is_admin,admin_id,expires_at,admin_mfa_verified_at) VALUES($1,NULL,NULL,true,$2,now()+interval '12 hours',now())",[sha(token),c.admin_id]);
+      await conn.query('INSERT INTO portal_admin_login_attempts(email,requester_ip,success) VALUES($1,$2,true)',[c.email,ip]);
+      await audit({pool:conn},c.admin_id,'login_mfa',c.email,ip);
+      await conn.query('COMMIT');
+      return response({ok:true,admin:true,name:c.name,role:c.role},200,{'Set-Cookie':sessionCookie(token,req,MAX_ADMIN_SESSION)});
+    }catch(err){await conn.query('ROLLBACK');throw err;}finally{conn.release();}
   }
   if(route==='admin-auth/accept' && method==='POST') {
     const email=normalizeEmail(data.email);

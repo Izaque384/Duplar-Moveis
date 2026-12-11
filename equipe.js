@@ -225,21 +225,43 @@ $('documentForm').addEventListener('submit', async e => {
 });
 
 let invitationToken = null;
+let emailChallenge = null;
 function showAuthScreen(formId) {
   $('accessDenied').hidden = false;
   $('staffView').hidden = true;
-  for(const id of ['adminLoginForm','adminBootstrapForm','adminInviteAcceptForm']) $(id).hidden = id !== formId;
+  for(const id of ['adminLoginForm','adminBootstrapForm','adminInviteAcceptForm','adminEmailForm','adminResetRequestForm','adminResetConfirmForm']) $(id).hidden = id !== formId;
 }
 function authNote(message, error=false) { note('authMessage',message,error); }
 $('adminLoginForm').addEventListener('submit',async e=>{
   e.preventDefault();const form=e.currentTarget;buttonBusy(form,true);authNote('');
   try{
-    await api('admin-auth/login',{method:'POST',body:{email:$('adminEmail').value,password:$('adminPassword').value}});
+    const result=await api('admin-auth/login',{method:'POST',body:{email:$('adminEmail').value,password:$('adminPassword').value}});
     $('adminPassword').value='';
-    await loadAdmin();
+    if(!result.requiresEmailCode||!result.challenge)throw new Error('email_indisponivel');
+    emailChallenge=result.challenge;showAuthScreen('adminEmailForm');authNote('Confira seu e-mail. O código vale por 10 minutos.');$('adminEmailCode').focus();
   }catch(err){
-    authNote(err.message==='acesso_temporariamente_bloqueado'?'Muitas tentativas. Tente novamente após 15 minutos.':err.message==='erro_interno'?'O serviço ainda não está configurado.':'E-mail ou senha incorretos.',true);
+    authNote(err.message==='acesso_temporariamente_bloqueado'?'Muitas tentativas. Tente novamente após 15 minutos.':['erro_interno','email_nao_configurado','email_indisponivel'].includes(err.message)?'O envio seguro de e-mail está indisponível. Tente novamente.':'E-mail ou senha incorretos.',true);
   }finally{buttonBusy(form,false);}
+});
+$('forgotPassword').addEventListener('click',()=>{showAuthScreen('adminResetRequestForm');authNote('');});
+document.querySelectorAll('[data-back-login]').forEach(b=>b.addEventListener('click',()=>{emailChallenge=null;showAuthScreen('adminLoginForm');authNote('');}));
+$('adminEmailForm').addEventListener('submit',async e=>{
+ e.preventDefault();const form=e.currentTarget;buttonBusy(form,true);
+ try{await api('admin-auth/verify-email',{method:'POST',body:{challenge:emailChallenge,code:$('adminEmailCode').value}});emailChallenge=null;form.reset();await loadAdmin();}
+ catch{authNote('Código inválido ou expirado. Confira o e-mail ou volte ao login.',true);}
+ finally{buttonBusy(form,false);}
+});
+$('adminResetRequestForm').addEventListener('submit',async e=>{
+ e.preventDefault();const form=e.currentTarget;buttonBusy(form,true);
+ try{const r=await api('admin-auth/reset-request',{method:'POST',body:{email:$('resetEmail').value}});emailChallenge=r.challenge;showAuthScreen('adminResetConfirmForm');authNote('Se a conta estiver cadastrada, você receberá um código por e-mail.');}
+ catch{authNote('Não foi possível solicitar a recuperação. Tente novamente.',true);}
+ finally{buttonBusy(form,false);}
+});
+$('adminResetConfirmForm').addEventListener('submit',async e=>{
+ e.preventDefault();const form=e.currentTarget;buttonBusy(form,true);
+ try{if($('resetPassword').value!==$('resetPasswordConfirm').value)throw Error('mismatch');await api('admin-auth/reset-confirm',{method:'POST',body:{challenge:emailChallenge,code:$('resetCode').value,newPassword:$('resetPassword').value}});emailChallenge=null;form.reset();showAuthScreen('adminLoginForm');authNote('Senha alterada. Entre novamente com a nova senha e o código de acesso.');}
+ catch(err){authNote(err.message==='mismatch'?'As senhas não coincidem.':'Código inválido ou expirado, ou senha inválida.',true);}
+ finally{buttonBusy(form,false);}
 });
 $('adminBootstrapForm').addEventListener('submit',async e=>{
   e.preventDefault();const form=e.currentTarget;buttonBusy(form,true);authNote('');

@@ -4,7 +4,7 @@ const out = resolve('dist');
 // Limpa o destino para evitar republicar imagens removidas de builds anteriores.
 rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
-for(const file of ['index.html','styles.css','theme-monochrome.css','script.js','robots.txt','sitemap.xml','equipe.html','equipe.css','equipe.js']){
+for(const file of ['index.html','styles.css','theme-monochrome.css','script.js','robots.txt','sitemap.xml','equipe.html','equipe.css','equipe.js','privacidade.html']){
   if(existsSync(file))copyFileSync(resolve(file),resolve(out,file));
 }
 for(const dir of ['assets','cliente']){

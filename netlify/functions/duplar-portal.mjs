@@ -96,12 +96,12 @@ async function currentUser(db, req) {
   const token=cookieToken(req);
   if(!token)return null;
   const { rows }=await db.pool.query(
-    "SELECT s.client_id,s.admin_id,c.name AS client_name,c.active AS client_active,a.name AS admin_name,a.email AS admin_email,a.role AS admin_role,a.active AS admin_active FROM portal_sessions s LEFT JOIN portal_clients c ON c.id=s.client_id LEFT JOIN portal_admin_users a ON a.id=s.admin_id WHERE s.token_hash=$1 AND s.expires_at>now() LIMIT 1",
+    "SELECT s.client_id,s.admin_id,s.admin_mfa_verified_at,c.name AS client_name,c.active AS client_active,a.name AS admin_name,a.email AS admin_email,a.role AS admin_role,a.active AS admin_active FROM portal_sessions s LEFT JOIN portal_clients c ON c.id=s.client_id LEFT JOIN portal_admin_users a ON a.id=s.admin_id WHERE s.token_hash=$1 AND s.expires_at>now() LIMIT 1",
     [sha(token)]
   );
   const s=rows[0];
   if(!s)return null;
-  const admin=Boolean(s.admin_id && s.admin_active);
+  const admin=Boolean(s.admin_id && s.admin_active && s.admin_mfa_verified_at);
   const clientId=s.client_id && s.client_active ? s.client_id : null;
   if(!admin && !clientId)return null;
   return { clientId, admin, adminId:admin?s.admin_id:null, name:admin?s.admin_name:s.client_name, email:admin?s.admin_email:null, role:admin?s.admin_role:null };
