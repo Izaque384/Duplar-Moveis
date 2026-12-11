@@ -69,6 +69,16 @@ async function adminFlow(browser) {
   });
   await page.goto(origin + '/equipe.html');
   await page.locator('#adminLoginForm').waitFor({state:'visible'});
+  await page.locator('#forgotPassword').click();
+  await page.locator('#resetEmail').fill('teste@example.org');
+  await page.locator('#adminResetRequestForm button[type="submit"]').click();
+  await page.locator('#adminResetConfirmForm').waitFor({state:'visible'});
+  await page.locator('#resetCode').fill('12345678');
+  await page.locator('#resetPassword').fill('SenhaForteNova123');
+  await page.locator('#resetPasswordConfirm').fill('SenhaForteNova123');
+  await page.locator('#adminResetConfirmForm button[type="submit"]').click();
+  await page.locator('#adminLoginForm').waitFor({state:'visible'});
+  ensure(!signedIn,'Password reset must not create session');
   await page.locator('#adminEmail').fill('teste@example.org');
   await page.locator('#adminPassword').fill('SenhaForteDeTeste123');
   await page.locator('#adminLoginForm button[type="submit"]').click();

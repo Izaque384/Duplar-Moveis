@@ -1,0 +1,36 @@
+name: Duplar encrypted backup
+on:
+  schedule:
+    - cron: '17 6 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: duplar-r2-backup
+  cancel-in-progress: false
+jobs:
+  backup:
+    if: vars.DUPLAR_BACKUP_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    environment: duplar-backup
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install backup dependencies
+        run: npm install --ignore-scripts --no-package-lock --no-save @aws-sdk/client-s3
+      - name: Encrypted backup if five days have elapsed
+        env:
+          DUPLAR_BACKUP_ENABLED: 'true'
+          DUPLAR_BACKUP_ENV: ${{ vars.DUPLAR_BACKUP_ENV }}
+          DUPLAR_BACKUP_MAX_BYTES: ${{ vars.DUPLAR_BACKUP_MAX_BYTES }}
+          DUPLAR_BACKUP_DATABASE_URL: ${{ secrets.DUPLAR_BACKUP_DATABASE_URL }}
+          DUPLAR_BACKUP_KEY: ${{ secrets.DUPLAR_BACKUP_KEY }}
+          NETLIFY_SITE_ID: ${{ vars.NETLIFY_SITE_ID }}
+          NETLIFY_BLOBS_TOKEN: ${{ secrets.NETLIFY_BLOBS_TOKEN }}
+          R2_ENDPOINT: ${{ vars.R2_ENDPOINT }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: node scripts/backup-duplar.mjs

@@ -36,6 +36,7 @@ test('OTP concurrency and invalidation against PostgreSQL', { skip: !url }, asyn
   try {
     await setup.query(readFileSync('database/migrations/20261121180000_duplar_portal.sql', 'utf8'));
     await setup.query(readFileSync('database/migrations/20261122090000_admin_credentials.sql', 'utf8'));
+    await setup.query(readFileSync('database/migrations/20261211090000_admin_email_security.sql', 'utf8'));
     const { default: handler } = await import('../../netlify/functions/duplar-portal.mjs');
     let sequence = 0;
     const phone = () => '550000000' + String(++sequence).padStart(4, '0');
