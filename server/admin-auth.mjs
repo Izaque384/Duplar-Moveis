@@ -104,7 +104,7 @@ export async function handleAdminAuth({req,context,db,route,user,helpers}) {
     const lock=await db.pool.query(
       "SELECT (SELECT COUNT(*) FROM portal_admin_login_attempts WHERE email=$1 AND NOT success AND created_at>now()-interval '15 minutes') AS by_email,(SELECT COUNT(*) FROM portal_admin_login_attempts WHERE requester_ip=$2 AND NOT success AND created_at>now()-interval '15 minutes') AS by_ip",[email,ip]);
     if(Number(lock.rows[0].by_email)>=5||Number(lock.rows[0].by_ip)>=20)return response({error:'acesso_temporariamente_bloqueado'},429);
-    const result=await db.pool.query('SELECT id,name,email,password_hash,active,role,password_changed_at FROM portal_admin_users WHERE email=$1 LIMIT 1',[email]);
+    const result=await db.pool.query('SELECT id,name,email,password_hash,active,role,password_changed_at::text AS password_changed_at FROM portal_admin_users WHERE email=$1 LIMIT 1',[email]);
     const admin=result.rows[0];
     const valid=await verifyPassword(password,admin?.password_hash);
     if(!admin||!admin.active||!valid) {
@@ -122,7 +122,7 @@ export async function handleAdminAuth({req,context,db,route,user,helpers}) {
     if(!emailReady(env))return response({error:'email_nao_configurado'},503);
     const email=normalizeEmail(data.email);
     if(!email)return response({error:'dados_invalidos'},400);
-    const r=await db.pool.query('SELECT id,email,active,password_changed_at FROM portal_admin_users WHERE email=$1',[email]);
+    const r=await db.pool.query('SELECT id,email,active,password_changed_at::text AS password_changed_at FROM portal_admin_users WHERE email=$1',[email]);
     // Generic response even for absent/inactive accounts or throttled requests.
     const issued=await issueChallenge(db,env,email,ip,'reset',r.rows[0]);
     return response({ok:true,challenge:issued.id});
