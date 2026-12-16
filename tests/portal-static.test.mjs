@@ -219,7 +219,13 @@ test('quatro telas do cliente priorizam arquivos e ações sem banners repetitiv
  assert.ok(!dashboard.includes('projectStatusCard'));
  assert.ok(!dashboard.includes('projectTitleCard'));
  assert.equal((dashboard.match(/class="client-files-panel"/g)||[]).length,2);
- assert.equal((dashboard.match(/data-client-goto=/g)||[]).length,5);
+ assert.equal((dashboard.match(/data-client-goto=/g)||[]).length,2);
+ assert.equal((dashboard.match(/<h1 id="(?:contratos|notas|projeto|atendimento)-title"/g)||[]).length,4);
+ for(const redundant of ['client-eyebrow','client-files-heading','ARQUIVOS DO PROJETO','Contratos disponíveis','Notas disponíveis','PROJETO SELECIONADO','Valor do projeto','ACESSO RÁPIDO','currentSection']){
+   assert.ok(!dashboard.includes(redundant),'Texto ou cabeçalho redundante: '+redundant);
+ }
+ assert.match(dashboard,/<div class="client-page-heading">\s*<h1 id="contratos-title">Contratos<\/h1>\s*<span class="client-file-count"/);
+ assert.match(dashboard,/<div class="client-page-heading">\s*<h1 id="notas-title">Notas fiscais<\/h1>\s*<span class="client-file-count"/);
  assert.match(dashboard,/<a id="supportLink"[^>]+target="_blank" rel="noopener noreferrer">Abrir WhatsApp/);
 });
 test('downloads protegidos, contadores dinâmicos e ações rápidas funcionam pelo mesmo backend',()=>{

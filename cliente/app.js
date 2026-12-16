@@ -18,7 +18,6 @@ function setView(key){
  if(!headings[key])key='contratos';
  sections.forEach(s=>s.hidden=s.dataset.panel!==key);
  buttons.forEach(b=>{const a=b.dataset.view===key;b.classList.toggle('is-active',a);if(a)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
- $('currentSection').textContent=headings[key];
  closeMenu();
  window.scrollTo(0,0);
 }
@@ -30,10 +29,10 @@ function empty(id,kind) {
  icon.className = 'client-empty-icon';
  icon.textContent = 'PDF';
  icon.setAttribute('aria-hidden','true');
- const title = document.createElement('h3');
+ const title = document.createElement('h2');
  title.textContent = isContract ? 'Nenhum contrato disponível' : 'Nenhuma nota fiscal disponível';
  const detail = document.createElement('p');
- detail.textContent = 'Quando a Duplar adicionar um arquivo, ele aparecerá aqui.';
+ detail.textContent = 'Os arquivos aparecerão aqui após o envio.';
  const action = document.createElement('button');
  action.type='button';
  action.className='client-empty-action';
